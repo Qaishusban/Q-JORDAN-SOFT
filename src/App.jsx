@@ -1453,7 +1453,7 @@ export default function App() {
       )}
 
       {page === "admin" && (
-        <section className="formSection">
+        <section className={`formSection ${admin ? "qjsAdminWorkspace" : "qjsAdminSignIn"}`}>
           {!admin ? (
             <>
               <div>
