@@ -58,6 +58,9 @@ export default function App() {
   const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   const [quotes, setQuotes] = useState([]);
+  const [quoteSearch, setQuoteSearch] = useState("");
+  const [quoteStatusFilter, setQuoteStatusFilter] = useState("");
+  const filteredQuotes = quotes.filter(q => (!quoteStatusFilter || (q.status || "new") === quoteStatusFilter) && [q.full_name,q.email,q.phone,q.project_type,q.message].filter(Boolean).join(" ").toLowerCase().includes(quoteSearch.trim().toLowerCase()));
   const [dbProjects, setDbProjects] = useState([]);
   const [dbServices, setDbServices] = useState([]);
   const [dbPackages, setDbPackages] = useState([]);
@@ -1697,11 +1700,19 @@ export default function App() {
 
               <div className="quotesSection">
                 <h2>{content.quoteRequests}</h2>
-                {quotes.length === 0 ? (
+                <div className="qjsQuoteSummary">
+                  {["new","contacted","approved","rejected"].map((status,index)=><button type="button" key={status} aria-pressed={quoteStatusFilter===status} onClick={()=>setQuoteStatusFilter(v=>v===status?"":status)}><strong>{quotes.filter(q=>(q.status||"new")===status).length}</strong><span>{[content.statusNew,content.statusContacted,content.statusApproved,content.statusRejected][index]}</span></button>)}
+                </div>
+                <div className="qjsPortfolioTools">
+                  <input type="search" aria-label={isAr?"بحث الطلبات":"Search inquiries"} placeholder={isAr?"بحث بالاسم أو الهاتف أو البريد...":"Search name, phone or email..."} value={quoteSearch} onChange={e=>setQuoteSearch(e.target.value)}/>
+                  <button type="button" className="secondary" onClick={()=>{setQuoteSearch("");setQuoteStatusFilter("");}}>{isAr?"عرض الكل":"Show all"}</button>
+                  <span role="status">{filteredQuotes.length} / {quotes.length}</span>
+                </div>
+                {filteredQuotes.length === 0 ? (
                   <div className="quoteEmpty">{content.noQuotes}</div>
                 ) : (
                   <div className="quotesGrid">
-                    {quotes.map((quote) => (
+                    {filteredQuotes.map((quote) => (
                       <div className={`quoteCard quoteCardPremium quoteStatus-${quote.status || "new"}`} key={quote.id}>
                         <div className="quoteTop">
                           <h3>{quote.full_name}</h3>
