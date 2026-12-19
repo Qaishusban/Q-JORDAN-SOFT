@@ -74,6 +74,8 @@ export default function App() {
   });
 
   const [selectedProject, setSelectedProject] = useState(null);
+  const [portfolioSearch, setPortfolioSearch] = useState("");
+  const [portfolioCategory, setPortfolioCategory] = useState("");
   const [openAdminForm, setOpenAdminForm] = useState("");
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [editingServiceId, setEditingServiceId] = useState(null);
@@ -966,6 +968,12 @@ export default function App() {
   const normalizeProject = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, "");
   const projectMatches = (a,b) => [a.title_en,a.title_ar].some(x => x && [b.title_en,b.title_ar].some(y => y && normalizeProject(x) === normalizeProject(y)));
   const displayProjects = [...(dbProjects.length > 0 ? dbProjects : fallbackProjects), ...catalogProjects.filter(item => !dbProjects.some(existing => projectMatches(item,existing)))];
+  const portfolioCategories = [...new Set(displayProjects.map(p => p.category_en || p.category || p.category_ar || "").filter(Boolean))];
+  const visibleProjects = displayProjects.filter(p => {
+    const category = p.category_en || p.category || p.category_ar || "";
+    const searchable = [p.title_en,p.title_ar,p.title,p.description_en,p.description_ar,p.category_en,p.category_ar].filter(Boolean).join(" ").toLowerCase();
+    return (!portfolioCategory || category === portfolioCategory) && searchable.includes(portfolioSearch.trim().toLowerCase());
+  });
   const displayServices = dbServices.length > 0 ? dbServices : defaultServices;
 
   const whyItems = [
@@ -1044,6 +1052,7 @@ export default function App() {
 
   const openProjectModal = (project) => {
     setSelectedProject(project);
+    setScreenshots([]);
     if (project?.id) {
       fetchScreenshots(project.id);
     } else {
@@ -1173,8 +1182,17 @@ export default function App() {
               <p>{content.portfolioText}</p>
             </div>
 
+            <div className="qjsPortfolioTools">
+              <input type="search" aria-label={isAr ? "بحث عن نظام" : "Search projects"} placeholder={isAr ? "ابحث عن نظام أو تطبيق..." : "Find a system or application..."} value={portfolioSearch} onChange={e => setPortfolioSearch(e.target.value)} />
+              <select aria-label={isAr ? "تصنيف الأنظمة" : "Project category"} value={portfolioCategory} onChange={e => setPortfolioCategory(e.target.value)}>
+                <option value="">{isAr ? "جميع التصنيفات" : "All categories"}</option>
+                {portfolioCategories.map(category => <option key={category} value={category}>{getText(displayProjects.find(p => (p.category_en || p.category || p.category_ar || "") === category), "category") || category}</option>)}
+              </select>
+              <span role="status">{visibleProjects.length} {isAr ? "نتيجة" : "results"}</span>
+            </div>
+            {visibleProjects.length === 0 && <p className="qjsNoResults">{isAr ? "لا توجد نتائج مطابقة." : "No matching projects."}</p>}
             <div className="grid">
-              {displayProjects.map((project) => {
+              {visibleProjects.map((project) => {
                 const Icon = project.icon || Globe2;
                 return (
                   <div className="projectCard" key={project.id || getText(project, "title")}>
