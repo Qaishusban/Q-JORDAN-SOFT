@@ -1557,8 +1557,8 @@ export default function App() {
               </div>
 
               {openAdminForm === "project" && (
-                <div className="addProjectBox">
-                  <h2>{editingProjectId ? content.update : content.addProject}</h2>
+                <div className="addProjectBox qjsEditor">
+                  <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Edit3 size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{editingProjectId ? content.update : content.addProject}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
                   <form className="quoteForm" onSubmit={saveProject}>
                     <input placeholder={content.projectTitleEn} value={projectForm.title_en} onChange={(e) => setProjectForm({ ...projectForm, title_en: e.target.value })} />
                     <input placeholder={content.projectTitleAr} value={projectForm.title_ar} onChange={(e) => setProjectForm({ ...projectForm, title_ar: e.target.value })} />
@@ -1580,8 +1580,8 @@ export default function App() {
               )}
 
               {openAdminForm === "screenshots" && (
-                <div className="addProjectBox screenshotAdminBox">
-                  <h2>{content.addScreenshots}</h2>
+                <div className="addProjectBox qjsEditor screenshotAdminBox">
+                  <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Images size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{content.addScreenshots}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
                   <form className="quoteForm" onSubmit={saveScreenshot}>
                     <select
                       value={screenshotForm.project_id}
@@ -1629,8 +1629,8 @@ export default function App() {
               )}
 
               {openAdminForm === "service" && (
-                <div className="addProjectBox">
-                  <h2>{editingServiceId ? content.update : content.addService}</h2>
+                <div className="addProjectBox qjsEditor">
+                  <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Edit3 size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{editingServiceId ? content.update : content.addService}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
                   <form className="quoteForm" onSubmit={saveService}>
                     <input placeholder={content.serviceTitleEn} value={serviceForm.title_en} onChange={(e) => setServiceForm({ ...serviceForm, title_en: e.target.value })} />
                     <input placeholder={content.serviceTitleAr} value={serviceForm.title_ar} onChange={(e) => setServiceForm({ ...serviceForm, title_ar: e.target.value })} />
@@ -1642,8 +1642,8 @@ export default function App() {
               )}
 
               {openAdminForm === "package" && (
-                <div className="addProjectBox">
-                  <h2>{editingPackageId ? content.update : content.addPackage}</h2>
+                <div className="addProjectBox qjsEditor">
+                  <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Edit3 size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{editingPackageId ? content.update : content.addPackage}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
                   <form className="quoteForm" onSubmit={savePackage}>
                     <input placeholder={content.packageTitleEn} value={packageForm.title_en} onChange={(e) => setPackageForm({ ...packageForm, title_en: e.target.value })} />
                     <input placeholder={content.packageTitleAr} value={packageForm.title_ar} onChange={(e) => setPackageForm({ ...packageForm, title_ar: e.target.value })} />
@@ -1658,8 +1658,8 @@ export default function App() {
               )}
 
               {openAdminForm === "footer" && (
-                <div className="addProjectBox">
-                  <h2>{content.editFooter}</h2>
+                <div className="addProjectBox qjsEditor">
+                  <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Edit3 size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{content.editFooter}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
                   <form className="quoteForm" onSubmit={saveFooter}>
                     <input placeholder={content.footerPhone} value={footerForm.phone} onChange={(e) => setFooterForm({ ...footerForm, phone: e.target.value })} />
                     <input placeholder={content.footerEmail} value={footerForm.email} onChange={(e) => setFooterForm({ ...footerForm, email: e.target.value })} />
