@@ -2985,3 +2985,14 @@ nav.mainNav .themeBtn {
 
 /* Premium dimensional brand watermark — decorative, never intercepts interaction. */
 .qjsWatermark{position:fixed;inset-inline-end:clamp(12px,3vw,48px);bottom:clamp(16px,4vh,44px);z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;user-select:none;opacity:.14;perspective:700px;width:clamp(90px,12vw,165px)}.qjsWatermarkMedallion{width:80%;aspect-ratio:1;display:grid;place-items:center;border-radius:25%;background:linear-gradient(145deg,#f9e4ac,#ad7930 48%,#e5bf76 65%,#77501c);border:1px solid #f4d58d;box-shadow:1px 2px #9d722e,2px 4px #866025,3px 6px #684719,4px 8px #503914,8px 16px 24px #0005,inset 0 2px 3px #fff9;transform:rotateX(12deg) rotateY(-18deg) rotateZ(-7deg);padding:12%;box-sizing:border-box}.qjsWatermarkMedallion img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 1px #0006)}.qjsWatermark span{font-size:clamp(8px,1vw,12px);font-weight:800;letter-spacing:.13em;white-space:nowrap;color:#805a24;text-shadow:0 1px #f5d9a0}.theme-dark .qjsWatermark{opacity:.19}.theme-dark .qjsWatermark span{color:#e8c57e;text-shadow:0 1px #2b1b09}.rtl .qjsWatermarkMedallion{transform:rotateX(12deg) rotateY(18deg) rotateZ(7deg)}@media(max-width:600px){.qjsWatermark{width:76px;opacity:.09;bottom:18px}.theme-dark .qjsWatermark{opacity:.12}}@media print{.qjsWatermark{display:none}}
+
+/* Interactive depth without moving the readable content or hit targets. */
+.site{--qjs-mx:0;--qjs-my:0;--qjs-light-x:50%;--qjs-light-y:50%}
+.site>.premiumNavbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.site .qjsWatermarkMedallion{transform:perspective(700px) rotateX(calc(12deg - var(--qjs-my)*18deg)) rotateY(calc(-18deg + var(--qjs-mx)*24deg)) rotateZ(-7deg);transition:transform .22s ease-out;will-change:transform}
+.site.rtl .qjsWatermarkMedallion{transform:perspective(700px) rotateX(calc(12deg - var(--qjs-my)*18deg)) rotateY(calc(18deg + var(--qjs-mx)*24deg)) rotateZ(7deg)}
+.qjsShowcase{isolation:isolate;position:relative}
+.qjsShowcase::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at var(--qjs-light-x) var(--qjs-light-y),#e8bd6a30,transparent 58%);z-index:2}
+.qjsShowcase .qjsContentSymbol,.qjsContentSymbol,.logoImageBox img{transform:perspective(650px) rotateX(calc(var(--qjs-my)*-9deg)) rotateY(calc(var(--qjs-mx)*12deg));transition:transform .25s ease-out}
+.qjsContentGrid .quoteCard{transition:box-shadow .25s,border-color .25s}.qjsContentGrid .quoteCard:hover{box-shadow:0 12px 30px #b68a3e25;border-color:#b68a3e88}
+@media(prefers-reduced-motion:reduce),(hover:none){.site .qjsWatermarkMedallion,.site.rtl .qjsWatermarkMedallion,.site .qjsContentSymbol,.site .logoImageBox img{transform:none;transition:none;will-change:auto}.qjsShowcase::after{display:none}}
