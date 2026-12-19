@@ -55,6 +55,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem("qjs_lang", lang); document.documentElement.lang = lang; }, [lang]);
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
+  const [adminSection, setAdminSection] = useState("qjs-admin-overview");
   const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   const [quotes, setQuotes] = useState([]);
@@ -1492,17 +1493,17 @@ export default function App() {
               </div>
 
               <nav className="qjsAdminNav" aria-label={isAr?"أقسام الإدارة":"Admin sections"}>
-                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}><Icon size={19}/>{label}</button>)}
+                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} aria-pressed={adminSection===id} onClick={()=>{setAdminSection(id);setOpenAdminForm("");}}><Icon size={19}/>{label}</button>)}
               </nav>
-              <div className="qjsAdminBanner" id="qjs-admin-overview"><div><span>Q JORDAN SOFT / MANAGEMENT</span><h2>{isAr?"مركز التحكم الرقمي":"Digital command center"}</h2><p>{isAr?"إدارة محتوى الموقع ومتابعة طلبات العملاء من مكان واحد.":"Manage website content and customer inquiries in one workspace."}</p></div><div className="qjsAdminBannerIcon" aria-hidden="true"><LayoutDashboard size={64}/></div></div>
-              <div className="grid stats">
+              <div className="qjsAdminBanner" id="qjs-admin-overview" hidden={adminSection!=="qjs-admin-overview"}><div><span>Q JORDAN SOFT / MANAGEMENT</span><h2>{isAr?"مركز التحكم الرقمي":"Digital command center"}</h2><p>{isAr?"إدارة محتوى الموقع ومتابعة طلبات العملاء من مكان واحد.":"Manage website content and customer inquiries in one workspace."}</p></div><div className="qjsAdminBannerIcon" aria-hidden="true"><LayoutDashboard size={64}/></div></div>
+              <div className="grid stats" hidden={adminSection!=="qjs-admin-overview"}>
                 <div className="card"><Boxes size={28}/><h2>{dbProjects.length}</h2><p>{isAr ? "المشاريع المحفوظة" : "Saved projects"}</p></div>
                 <div className="card"><FileText size={28}/><h2>{quotes.length}</h2><p>{content.quoteRequests}</p></div>
                 <div className="card"><Layers3 size={28}/><h2>{dbServices.length}</h2><p>{content.servicesTitle}</p></div>
               </div>
 
-              <div className="qjsAdminIntro"><strong>{isAr ? "مركز إدارة المحتوى" : "Content management center"}</strong><p>{isAr ? "إدارة المشاريع والصور والخدمات والعروض ومعلومات التواصل." : "Manage projects, screenshots, services, offers and contact information."}</p></div>
-              <section className="qjsCatalogAdmin">
+              <div className="qjsAdminIntro" hidden={adminSection!=="qjs-admin-overview"}><strong>{isAr ? "مركز إدارة المحتوى" : "Content management center"}</strong><p>{isAr ? "إدارة المشاريع والصور والخدمات والعروض ومعلومات التواصل." : "Manage projects, screenshots, services, offers and contact information."}</p></div>
+              <section className="qjsCatalogAdmin" hidden={adminSection!=="qjs-admin-overview" && adminSection!=="qjs-admin-projects"}>
                 <h2>{isAr ? "إدارة الأنظمة المقترحة" : "Manage suggested systems"}</h2>
                 <p>{isAr ? "اختر نظاماً لتعبئة نموذج المشروع، ثم احفظه لإدارة صوره وروابطه من قاعدة البيانات." : "Choose a system to prefill the project form, then save it to manage screenshots and links in the database."}</p>
                 <div className="qjsCatalogAdminGrid">
@@ -1640,7 +1641,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="quotesSection" id="qjs-admin-projects">
+              <div className="quotesSection" id="qjs-admin-projects" hidden={adminSection!=="qjs-admin-projects"}>
                 <h2>{content.projects}</h2>
                 <div className="quotesGrid">
                   {dbProjects.map((project) => (
@@ -1670,7 +1671,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection" id="qjs-admin-services">
+              <div className="quotesSection" id="qjs-admin-services" hidden={adminSection!=="qjs-admin-services"}>
                 <h2>{content.servicesTitle}</h2>
                 <div className="quotesGrid">
                   {dbServices.map((service) => (
@@ -1686,7 +1687,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection" id="qjs-admin-packages">
+              <div className="quotesSection" id="qjs-admin-packages" hidden={adminSection!=="qjs-admin-packages"}>
                 <h2>{content.packagesTitle}</h2>
                 <div className="quotesGrid">
                   {dbPackages.map((pkg) => (
@@ -1702,7 +1703,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection" id="qjs-admin-quotes">
+              <div className="quotesSection" id="qjs-admin-quotes" hidden={adminSection!=="qjs-admin-quotes"}>
                 <h2>{content.quoteRequests}</h2>
                 <div className="qjsQuoteSummary">
                   {["new","contacted","approved","rejected"].map((status,index)=><button type="button" key={status} aria-pressed={quoteStatusFilter===status} onClick={()=>setQuoteStatusFilter(v=>v===status?"":status)}><strong>{quotes.filter(q=>(q.status||"new")===status).length}</strong><span>{[content.statusNew,content.statusContacted,content.statusApproved,content.statusRejected][index]}</span></button>)}
