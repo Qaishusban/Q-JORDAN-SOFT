@@ -1212,7 +1212,7 @@ export default function App() {
             </div>
 
             <div className="qjsShowcase" aria-label={isAr ? "حلول رقمية" : "Digital solutions"}>
-              <div className="qjsOrbit" aria-hidden="true" />
+              <div className="qjsOrbit" aria-hidden="true" /><div className="qjsDepthScene" aria-hidden="true"><div className="qjsDepthRing"/><div className="qjsDepthRing qjsDepthRingTwo"/><div className="qjsDepthNode qjsDepthNodeOne"><Code2 size={22}/></div><div className="qjsDepthNode qjsDepthNodeTwo"><Database size={22}/></div><div className="qjsDepthNode qjsDepthNodeThree"><Globe2 size={22}/></div></div>
               <div className="qjsDevice">
                 <div className="qjsDeviceBar"><span>● ● ●</span><strong>Q JORDAN SOFT</strong></div>
                 <div className="qjsDeviceBody">
