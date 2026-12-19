@@ -51,6 +51,41 @@ export default function App() {
   };
 
   const [page, setPage] = useState(getPageFromPath);
+  useEffect(() => {
+    const root = document.querySelector(".site");
+    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    if (!root) return;
+    let frame = 0;
+    let x = 0, y = 0;
+    const render = () => {
+      frame = 0;
+      root.style.setProperty("--qjs-mx", String(x));
+      root.style.setProperty("--qjs-my", String(y));
+      root.style.setProperty("--qjs-light-x", (50 + x * 40) + "%");
+      root.style.setProperty("--qjs-light-y", (50 + y * 40) + "%");
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(render); };
+    const move = e => {
+      if (motion.matches || !pointer.matches || e.pointerType !== "mouse") return;
+      x = Math.max(-1, Math.min(1, e.clientX / Math.max(1, innerWidth) * 2 - 1));
+      y = Math.max(-1, Math.min(1, e.clientY / Math.max(1, innerHeight) * 2 - 1));
+      schedule();
+    };
+    const reset = () => { x = 0; y = 0; schedule(); };
+    window.addEventListener("pointermove", move, { passive: true });
+    document.documentElement.addEventListener("pointerleave", reset);
+    window.addEventListener("blur", reset);
+    motion.addEventListener("change", reset);
+    return () => {
+      window.removeEventListener("pointermove", move);
+      document.documentElement.removeEventListener("pointerleave", reset);
+      window.removeEventListener("blur", reset);
+      motion.removeEventListener("change", reset);
+      if (frame) cancelAnimationFrame(frame);
+    };
+  }, []);
+
   const [lang, setLang] = useState(() => localStorage.getItem("qjs_lang") === "ar" ? "ar" : "en");
   useEffect(() => { localStorage.setItem("qjs_lang", lang); document.documentElement.lang = lang; }, [lang]);
   const [loading, setLoading] = useState(false);
