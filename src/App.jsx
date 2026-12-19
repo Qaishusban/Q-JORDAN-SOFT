@@ -1112,47 +1112,29 @@ export default function App() {
               </div>
             </div>
 
-            <div className="heroCard commandCard">
-              <div className="commandTitle">
-                <BarChart3 size={35} />
-                <div>
-                  <h3>{content.command}</h3>
-                  <p>{isAr ? "نظرة مباشرة على الأداء" : "Real-time Overview"}</p>
-                </div>
-              </div>
-
-              <div className="statLine orangeStat">
-                <div className="statInfo">
-                  <FileText size={28} />
-                  <div>
-                    <span>{content.quoteRequests}</span>
-                    <small>{content.totalQuoteRequests}</small>
+            <div className="qjsShowcase" aria-label={isAr ? "حلول رقمية" : "Digital solutions"}>
+              <div className="qjsOrbit" aria-hidden="true" />
+              <div className="qjsDevice">
+                <div className="qjsDeviceBar"><span>● ● ●</span><strong>Q JORDAN SOFT</strong></div>
+                <div className="qjsDeviceBody">
+                  <div className="qjsDeviceSide"><LayoutDashboard /><Layers3 /><Database /><ShieldCheck /></div>
+                  <div className="qjsDeviceMain">
+                    <small>{isAr ? "منصة الحلول الرقمية" : "DIGITAL SOLUTIONS"}</small>
+                    <h3>{isAr ? "تقنية تصنع الفرق" : "Technology that matters"}</h3>
+                    <div className="qjsMiniTiles"><div><Boxes /><strong>{displayProjects.length}</strong><small>{content.projects}</small></div><div><Globe2 /><strong>AR / EN</strong><small>{isAr ? "لغتان" : "Bilingual"}</small></div></div>
+                    <div className="qjsBars" aria-hidden="true">{[35,58,44,72,61,88,76,100].map((h,i)=><i key={i} style={{height:h+"%"}} />)}</div>
                   </div>
                 </div>
-                <strong>{quotes.length}</strong>
               </div>
-
-              <div className="statLine blueStat">
-                <div className="statInfo">
-                  <Boxes size={28} />
-                  <div>
-                    <span>{content.projects}</span>
-                    <small>{content.activeProjects}</small>
-                  </div>
-                </div>
-                <strong>{displayProjects.length}</strong>
-              </div>
-
-              <div className="statLine greenStat">
-                <div className="statInfo">
-                  <Users size={28} />
-                  <div>
-                    <span>{content.clients}</span>
-                    <small>{content.registeredClients}</small>
-                  </div>
-                </div>
-                <strong>{quotes.length}</strong>
-              </div>
+              <div className="qjsPhone" aria-hidden="true"><div className="qjsPhoneNotch"/><Smartphone size={34}/><strong>QJS</strong><div/><div/><div/><ShieldCheck size={22}/></div>
+              <div className="qjsFloat"><ShieldCheck size={20}/>{isAr ? "حلول متكاملة" : "Integrated solutions"}</div>
+              <button type="button" className="qjsVoice" onClick={() => {
+                if (!("speechSynthesis" in window)) return;
+                if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
+                const voice = new SpeechSynthesisUtterance(isAr ? "مرحباً بكم في كيو جوردان سوفت. نحول أفكاركم إلى حلول رقمية." : "Welcome to Q Jordan Soft. We turn your ideas into digital solutions.");
+                voice.lang = isAr ? "ar-JO" : "en-US";
+                window.speechSynthesis.speak(voice);
+              }}><span aria-hidden="true">◖))</span> {isAr ? "تشغيل أو إيقاف الترحيب" : "Play or stop welcome"}</button>
             </div>
           </section>
 
