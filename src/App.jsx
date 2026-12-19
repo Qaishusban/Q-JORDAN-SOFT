@@ -1132,8 +1132,8 @@ export default function App() {
                 <button className="primary" onClick={() => navigateToPage("quote")}>
                   {content.quoteBtn}
                 </button>
-                <button className="secondary" onClick={() => navigateToPage("admin")}>
-                  {content.adminBtn}
+                <button className="secondary" onClick={() => scrollToSection("portfolio")}>
+                  {isAr ? "استكشف أنظمتنا" : "Explore our systems"}
                 </button>
               </div>
             </div>
@@ -1470,11 +1470,12 @@ export default function App() {
               </div>
 
               <div className="grid stats">
-                <div className="card"><h2>{displayProjects.length}</h2><p>{content.projects}</p></div>
-                <div className="card"><h2>{quotes.length}</h2><p>{content.quoteRequests}</p></div>
-                <div className="card"><h2>{dbServices.length}</h2><p>{content.servicesTitle}</p></div>
+                <div className="card"><Boxes size={28}/><h2>{dbProjects.length}</h2><p>{isAr ? "المشاريع المحفوظة" : "Saved projects"}</p></div>
+                <div className="card"><FileText size={28}/><h2>{quotes.length}</h2><p>{content.quoteRequests}</p></div>
+                <div className="card"><Layers3 size={28}/><h2>{dbServices.length}</h2><p>{content.servicesTitle}</p></div>
               </div>
 
+              <div className="qjsAdminIntro"><strong>{isAr ? "مركز إدارة المحتوى" : "Content management center"}</strong><p>{isAr ? "إدارة المشاريع والصور والخدمات والعروض ومعلومات التواصل." : "Manage projects, screenshots, services, offers and contact information."}</p></div>
               <div className="adminActionsBar">
                 {adminOpenButton("project", content.addProject)}
                 {adminOpenButton("screenshots", content.addScreenshots)}
