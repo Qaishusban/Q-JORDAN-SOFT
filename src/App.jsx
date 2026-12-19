@@ -1431,20 +1431,19 @@ export default function App() {
             <p>{content.quotePageText}</p>
           </div>
 
-          <form className="quoteForm" onSubmit={submitQuote}>
-            <input placeholder={content.name} value={formData.full_name} onChange={(e) => setFormData({ ...formData, full_name: e.target.value })} />
-            <input placeholder={content.email} value={formData.email} onChange={(e) => setFormData({ ...formData, email: e.target.value })} />
-            <input placeholder={content.phone} value={formData.phone} onChange={(e) => setFormData({ ...formData, phone: e.target.value })} />
-            <select value={formData.project_type} onChange={(e) => setFormData({ ...formData, project_type: e.target.value })}>
-              <option>Website</option>
-              <option>Mobile App</option>
-              <option>Dashboard</option>
-              <option>Full System</option>
-            </select>
-            <textarea placeholder={content.idea} rows="5" value={formData.message} onChange={(e) => setFormData({ ...formData, message: e.target.value })} />
-            <button type="submit" disabled={loading}>
-              {loading ? (isAr ? "جاري الإرسال..." : "Sending...") : <><Send size={16} /> {content.submit}</>}
-            </button>
+          <form className="quoteForm qjsQuoteForm" onSubmit={submitQuote}>
+            <div className="qjsQuoteHeading"><MessageSquareQuote size={30}/><h2>{isAr?"أخبرنا عن مشروعك":"Tell us about your project"}</h2></div>
+            <div className="qjsQuoteFields">
+              <label>{content.name}<input autoComplete="name" required placeholder={content.name} value={formData.full_name} onChange={e=>setFormData({...formData,full_name:e.target.value})}/></label>
+              <label>{content.email}<input type="email" autoComplete="email" required placeholder={content.email} value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/></label>
+              <label>{content.phone}<input type="tel" autoComplete="tel" required placeholder={content.phone} value={formData.phone} onChange={e=>setFormData({...formData,phone:e.target.value})}/></label>
+              <label>{isAr?"نوع المشروع":"Project type"}<select value={formData.project_type} onChange={e=>setFormData({...formData,project_type:e.target.value})}>
+                { [["Website","موقع إلكتروني"],["Mobile App","تطبيق موبايل"],["Dashboard","لوحة تحكم"],["Full System","نظام متكامل"]].map(([en,ar])=><option key={en} value={en}>{isAr?ar:en}</option>)}
+              </select></label>
+              <label className="qjsQuoteWide">{content.idea}<textarea placeholder={content.idea} rows="5" value={formData.message} onChange={e=>setFormData({...formData,message:e.target.value})}/></label>
+            </div>
+            <p className="qjsQuoteNote"><Info size={16}/>{isAr?"إرسال الطلب لا يعني الموافقة على أي تكلفة.":"Submitting an inquiry does not constitute acceptance of any charges."}</p>
+            <button type="submit" disabled={loading}>{loading?(isAr?"جاري الإرسال...":"Sending..."):<><Send size={16}/> {content.submit}</>}</button>
           </form>
         </section>
       )}
