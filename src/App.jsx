@@ -1019,6 +1019,22 @@ export default function App() {
     },
   ];
 
+  const exportInquiries = () => {
+    const safeCell = value => {
+      let s = String(value ?? "");
+      if (/^[\s]*[=+@-]|^[\t\r\n]/.test(s)) s = "'" + s;
+      return '"' + s.replace(/"/g, '""') + '"';
+    };
+    const headers = isAr ? ["الاسم","البريد الإلكتروني","الهاتف","نوع المشروع","التفاصيل","الحالة","تاريخ الطلب"] : ["Name","Email","Phone","Project type","Details","Status","Date"];
+    const statusLabels = {new:content.statusNew,contacted:content.statusContacted,approved:content.statusApproved,rejected:content.statusRejected};
+    const rows = filteredQuotes.map(q=>[q.full_name,q.email,q.phone,q.project_type,q.message,statusLabels[q.status||"new"]||q.status,q.created_at]);
+    const csv = "\uFEFF" + [headers,...rows].map(row=>row.map(safeCell).join(",")).join("\r\n");
+    const url = URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));
+    const link = document.createElement("a");
+    link.href=url; link.download="QJS-inquiries-"+new Date().toISOString().slice(0,10)+".csv";
+    document.body.appendChild(link); link.click(); link.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+  };
+
   const adminOpenButton = (key, label) => (
     <button className="adminPlusBtn" onClick={() => setOpenAdminForm(openAdminForm === key ? "" : key)}>
       <PlusCircle size={20} /> {label}
@@ -1720,7 +1736,7 @@ export default function App() {
               </div>
 
               <div className="quotesSection" id="qjs-admin-quotes" hidden={adminSection!=="qjs-admin-quotes"}>
-                <h2>{content.quoteRequests}</h2>
+                <div className="qjsInquiryHeading"><div><h2>{content.quoteRequests}</h2><p>{isAr?"متابعة العملاء وتصدير نتائج البحث":"Track customers and export filtered results"}</p></div><button type="button" className="secondary" disabled={!filteredQuotes.length} onClick={exportInquiries}><Download size={18}/> {isAr?"تصدير CSV":"Export CSV"} ({filteredQuotes.length})</button></div>
                 <div className="qjsQuoteSummary">
                   {["new","contacted","approved","rejected"].map((status,index)=><button type="button" key={status} aria-pressed={quoteStatusFilter===status} onClick={()=>setQuoteStatusFilter(v=>v===status?"":status)}><strong>{quotes.filter(q=>(q.status||"new")===status).length}</strong><span>{[content.statusNew,content.statusContacted,content.statusApproved,content.statusRejected][index]}</span></button>)}
                 </div>
