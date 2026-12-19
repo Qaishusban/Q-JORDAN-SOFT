@@ -1205,7 +1205,7 @@ export default function App() {
                 return (
                   <div className="projectCard" key={project.id || getText(project, "title")}>
                     {project.image_url && <img className="projectImage" src={project.image_url} alt={getText(project, "title")} />}
-                    {!project.image_url && <div className="qjsProjectVisual" aria-hidden="true"><div className="qjsProjectRing"/><Icon size={52}/><span>QJS / DIGITAL</span></div>}
+                    {!project.image_url && <div className={`qjsProjectVisual qjsProductArt qjsArt-${project.catalogKey || "generic"}`} aria-hidden="true"><div className="qjsProjectRing"/><div className="qjsArtScreen"><div className="qjsArtToolbar"><i/><i/><i/></div><div className="qjsArtBody"><div className="qjsArtSidebar"><i/><i/><i/></div><div className="qjsArtContent"><Icon size={34}/><div className="qjsArtMetrics"><i/><i/><i/></div><div className="qjsArtChart">{[32,62,45,85,70,100].map((h,i)=><i key={i} style={{height:h+"%"}}/>)}</div></div></div></div><div className="qjsArtPhone"><Icon size={22}/><i/><i/><i/></div><span>{getText(project,"title")}</span></div>}
                     <div className="projectTop">
                       <Icon size={34} />
                       <span>{getText(project, "category") || project.tag || "Project"}</span>
