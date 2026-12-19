@@ -1491,6 +1491,10 @@ export default function App() {
                 </button>
               </div>
 
+              <nav className="qjsAdminNav" aria-label={isAr?"أقسام الإدارة":"Admin sections"}>
+                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} onClick={()=>document.getElementById(id)?.scrollIntoView({block:"start"})}><Icon size={19}/>{label}</button>)}
+              </nav>
+              <div className="qjsAdminBanner" id="qjs-admin-overview"><div><span>Q JORDAN SOFT / MANAGEMENT</span><h2>{isAr?"مركز التحكم الرقمي":"Digital command center"}</h2><p>{isAr?"إدارة محتوى الموقع ومتابعة طلبات العملاء من مكان واحد.":"Manage website content and customer inquiries in one workspace."}</p></div><div className="qjsAdminBannerIcon" aria-hidden="true"><LayoutDashboard size={64}/></div></div>
               <div className="grid stats">
                 <div className="card"><Boxes size={28}/><h2>{dbProjects.length}</h2><p>{isAr ? "المشاريع المحفوظة" : "Saved projects"}</p></div>
                 <div className="card"><FileText size={28}/><h2>{quotes.length}</h2><p>{content.quoteRequests}</p></div>
@@ -1636,7 +1640,7 @@ export default function App() {
                 </div>
               )}
 
-              <div className="quotesSection">
+              <div className="quotesSection" id="qjs-admin-projects">
                 <h2>{content.projects}</h2>
                 <div className="quotesGrid">
                   {dbProjects.map((project) => (
@@ -1666,7 +1670,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection">
+              <div className="quotesSection" id="qjs-admin-services">
                 <h2>{content.servicesTitle}</h2>
                 <div className="quotesGrid">
                   {dbServices.map((service) => (
@@ -1682,7 +1686,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection">
+              <div className="quotesSection" id="qjs-admin-packages">
                 <h2>{content.packagesTitle}</h2>
                 <div className="quotesGrid">
                   {dbPackages.map((pkg) => (
@@ -1698,7 +1702,7 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="quotesSection">
+              <div className="quotesSection" id="qjs-admin-quotes">
                 <h2>{content.quoteRequests}</h2>
                 <div className="qjsQuoteSummary">
                   {["new","contacted","approved","rejected"].map((status,index)=><button type="button" key={status} aria-pressed={quoteStatusFilter===status} onClick={()=>setQuoteStatusFilter(v=>v===status?"":status)}><strong>{quotes.filter(q=>(q.status||"new")===status).length}</strong><span>{[content.statusNew,content.statusContacted,content.statusApproved,content.statusRejected][index]}</span></button>)}
