@@ -1107,6 +1107,7 @@ export default function App() {
 
   return (
     <div className={`site ${isAr ? "rtl" : "ltr"} theme-${theme}`} dir={isAr ? "rtl" : "ltr"}>
+      <div className="qjsWatermark" aria-hidden="true"><div className="qjsWatermarkMedallion"><img src="/logo.png" alt="" /></div><span>Q JORDAN SOFT</span></div>
       <header className="navbar premiumNavbar">
         <div className="brand" onClick={() => navigateToPage("home")}>
           <div className="logo logoImageBox">
