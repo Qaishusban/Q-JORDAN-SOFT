@@ -80,6 +80,8 @@ export default function App() {
   });
 
   const [selectedProject, setSelectedProject] = useState(null);
+  const [galleryIndex, setGalleryIndex] = useState(null);
+  useEffect(() => { setGalleryIndex(null); }, [selectedProject]);
   const [portfolioSearch, setPortfolioSearch] = useState("");
   const [demoPlaying, setDemoPlaying] = useState(false);
   const [demoStep, setDemoStep] = useState(0);
@@ -89,11 +91,11 @@ export default function App() {
   useEffect(() => {
     if (!selectedProject) return;
     const previousOverflow = document.body.style.overflow;
-    const onKey = (event) => { if (event.key === "Escape") setSelectedProject(null); };
+    const onKey = (event) => { if (event.key === "Escape") { if (galleryIndex !== null) setGalleryIndex(null); else setSelectedProject(null); } };
     document.body.style.overflow = "hidden";
     window.addEventListener("keydown", onKey);
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKey); };
-  }, [selectedProject]);
+  }, [selectedProject, galleryIndex]);
   const [openAdminForm, setOpenAdminForm] = useState("");
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [editingServiceId, setEditingServiceId] = useState(null);
@@ -1592,7 +1594,7 @@ export default function App() {
 
                   {screenshots.length > 0 && (
                     <div className="adminScreensPreview">
-                      {screenshots.map((shot) => (
+                      {screenshots.map((shot, index) => (
                         <div className="adminScreenItem" key={shot.id}>
                           <img src={shot.image_url} alt={getText(shot, "title") || "Screenshot"} />
                           <div>
@@ -1828,7 +1830,7 @@ export default function App() {
                 <div className="screenshotsGrid">
                   {screenshots.map((shot) => (
                     <div className="screenshotCard" key={shot.id}>
-                      <img src={shot.image_url} alt={getText(shot, "title") || "Project screenshot"} />
+                      <button type="button" className="qjsGalleryThumb" onClick={()=>setGalleryIndex(index)} aria-label={isAr?"تكبير الصورة":"Enlarge screenshot"}><img loading="lazy" src={shot.image_url} alt={getText(shot,"title") || "Project screenshot"}/><span><Images size={16}/> {isAr?"تكبير":"Enlarge"}</span></button>
                       <div className="screenshotContent">
                         <h3>{getText(shot, "title") || content.screenshotsTitle}</h3>
                         <p>{getText(shot, "description")}</p>
@@ -1844,6 +1846,7 @@ export default function App() {
               )}
             </div>
 
+            {galleryIndex!==null && screenshots[galleryIndex] && <div className="qjsGalleryViewer" role="dialog" aria-label={isAr?"معرض الصور":"Screenshot viewer"}><div className="qjsGalleryTop"><strong>{getText(screenshots[galleryIndex],"title") || content.screenshotsTitle}</strong><button type="button" onClick={()=>setGalleryIndex(null)} aria-label={content.close}><X size={24}/></button></div><img src={screenshots[galleryIndex].image_url} alt={getText(screenshots[galleryIndex],"title") || "Project screenshot"}/><div className="qjsGalleryControls"><button type="button" onClick={()=>setGalleryIndex(i=>(i+screenshots.length-1)%screenshots.length)}>{isAr?"السابق":"Previous"}</button><span>{galleryIndex+1} / {screenshots.length}</span><button type="button" onClick={()=>setGalleryIndex(i=>(i+1)%screenshots.length)}>{isAr?"التالي":"Next"}</button></div></div>}
             <div className="modalFeaturesBox">
               <h3>{content.features}</h3>
               <ul>
