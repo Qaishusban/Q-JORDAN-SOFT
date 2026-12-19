@@ -1271,6 +1271,18 @@ export default function App() {
             </div>
           </section>
 
+          <section className="section qjsJourney" id="process">
+            <div className="sectionTitle"><span className="badge">{isAr ? "رحلة التطوير" : "OUR PROCESS"}</span><h2>{isAr ? "من الفكرة إلى الحل الرقمي" : "From idea to digital solution"}</h2></div>
+            <div className="qjsJourneyGrid">
+              {[
+                [MessageSquareQuote, "Discovery", "فهم احتياجاتك", "Discuss your goals and requirements.", "نناقش أهدافك ومتطلبات مشروعك."],
+                [Layers3, "Design", "التصميم", "Plan the experience and system structure.", "نخطط لتجربة الاستخدام وهيكل النظام."],
+                [Code2, "Development", "التطوير", "Build and test the agreed solution.", "نطور الحل المتفق عليه ونختبره."],
+                [Rocket, "Launch", "الإطلاق", "Prepare the solution for delivery.", "نجهز الحل للتسليم والإطلاق."]
+              ].map(([Icon,en,ar,de,da],index)=><article key={en} className="qjsJourneyCard"><span className="qjsJourneyNumber">0{index+1}</span><div className="qjsJourneyIcon"><Icon size={34}/></div><h3>{isAr?ar:en}</h3><p>{isAr?da:de}</p></article>)}
+            </div>
+            <button type="button" className="primary" onClick={()=>navigateToPage("quote")}>{isAr?"ابدأ مشروعك":"Start your project"}</button>
+          </section>
           <footer id="contact" className="footer">
             <div>
               <h2>Q JORDAN SOFT</h2>
