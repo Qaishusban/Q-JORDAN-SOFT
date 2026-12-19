@@ -76,6 +76,14 @@ export default function App() {
   const [selectedProject, setSelectedProject] = useState(null);
   const [portfolioSearch, setPortfolioSearch] = useState("");
   const [portfolioCategory, setPortfolioCategory] = useState("");
+  useEffect(() => {
+    if (!selectedProject) return;
+    const previousOverflow = document.body.style.overflow;
+    const onKey = (event) => { if (event.key === "Escape") setSelectedProject(null); };
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKey); };
+  }, [selectedProject]);
   const [openAdminForm, setOpenAdminForm] = useState("");
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [editingServiceId, setEditingServiceId] = useState(null);
@@ -1712,7 +1720,9 @@ export default function App() {
 
       {selectedProject && (
         <div className="projectModalOverlay" onClick={() => setSelectedProject(null)}>
-          <div className="projectModal" onClick={(e) => e.stopPropagation()}>
+          <div className="projectModal qjsDetail" role="dialog" aria-modal="true" aria-label={getText(selectedProject, "title")} onClick={(e) => e.stopPropagation()}>
+            <button type="button" className="qjsDetailClose" aria-label={content.close} onClick={() => setSelectedProject(null)}><X size={22}/></button>
+            {!selectedProject.image_url && <div className="qjsProjectVisual qjsDetailVisual" aria-hidden="true"><div className="qjsProjectRing"/><MonitorSmartphone size={64}/><span>Q JORDAN SOFT</span></div>}
             {selectedProject.image_url && <img className="projectModalImage" src={selectedProject.image_url} alt={getText(selectedProject, "title")} />}
 
             <span className="badge">{getText(selectedProject, "category") || selectedProject.tag}</span>
@@ -1726,7 +1736,7 @@ export default function App() {
               </div>
               <div>
                 <h3>{content.technologies}</h3>
-                <p>{getText(selectedProject, "technologies") || "React / Supabase / Dashboard / Storage"}</p>
+                <p>{getText(selectedProject, "technologies") || (isAr ? "التفاصيل التقنية غير منشورة بعد" : "Technical details not published yet")}</p>
               </div>
             </div>
 
@@ -1764,7 +1774,7 @@ export default function App() {
                 {getList(selectedProject, "features").length > 0 ? (
                   getList(selectedProject, "features").map((feature, index) => <li key={index}>✓ {feature}</li>)
                 ) : (
-                  <li>✓ {isAr ? "تصميم فخم وقابل للتوسع" : "Premium scalable design"}</li>
+                  <li>{isAr ? "سيتم نشر تفاصيل المميزات لاحقاً" : "Feature details are not published yet"}</li>
                 )}
               </ul>
             </div>
@@ -1775,7 +1785,7 @@ export default function App() {
                   <Download size={16} /> {content.downloadApp}
                 </a>
               )}
-              <button className="primary" onClick={() => navigateToPage("quote")}>{content.contactUs}</button>
+              <button className="primary" onClick={() => { setSelectedProject(null); navigateToPage("quote"); }}>{content.contactUs}</button>
               <button className="secondary" onClick={() => setSelectedProject(null)}>{content.close}</button>
             </div>
           </div>
