@@ -956,7 +956,16 @@ export default function App() {
     },
   ];
 
-  const displayProjects = dbProjects.length > 0 ? dbProjects : fallbackProjects;
+  const catalogProjects = [{ catalogKey: "school", icon: Users, title_en: "Q.School ERP", title_ar: "نظام إدارة المدارس", category_en: "Education", category_ar: "التعليم", description_en: "School administration and academic operations.", description_ar: "إدارة المدارس والعمليات الأكاديمية.", details_en: "School administration and academic operations.", details_ar: "إدارة المدارس والعمليات الأكاديمية.", features_en: [], features_ar: [] },
+    { catalogKey: "bayan", icon: BarChart3, title_en: "AL-BAYAN ERP", title_ar: "نظام البيان ERP", category_en: "Business", category_ar: "الأعمال", description_en: "Business and accounting management platform.", description_ar: "منصة إدارة الأعمال والمحاسبة.", details_en: "Business and accounting management platform.", details_ar: "منصة إدارة الأعمال والمحاسبة.", features_en: [], features_ar: [] },
+    { catalogKey: "pr", icon: FileText, title_en: "PR Platform", title_ar: "منصة طلبات الشراء", category_en: "Procurement", category_ar: "المشتريات", description_en: "Purchase requests, approvals and purchase orders.", description_ar: "طلبات الشراء والموافقات وأوامر الشراء.", details_en: "Purchase requests, approvals and purchase orders.", details_ar: "طلبات الشراء والموافقات وأوامر الشراء.", features_en: [], features_ar: [] },
+    { catalogKey: "inventory", icon: Boxes, title_en: "Inventory Management", title_ar: "إدارة المخزون", category_en: "Operations", category_ar: "العمليات", description_en: "Inventory and warehouse management project.", description_ar: "مشروع إدارة المخزون والمستودعات.", details_en: "Inventory and warehouse management project.", details_ar: "مشروع إدارة المخزون والمستودعات.", features_en: [], features_ar: [] },
+    { catalogKey: "flow", icon: Layers3, title_en: "FlowTrack", title_ar: "فلو تراك", category_en: "Operations", category_ar: "العمليات", description_en: "Workflow management project.", description_ar: "مشروع إدارة سير العمل.", details_en: "Workflow management project.", details_ar: "مشروع إدارة سير العمل.", features_en: [], features_ar: [] },
+    { catalogKey: "elec", icon: MonitorSmartphone, title_en: "ELECPOS", title_ar: "نظام نقاط البيع", category_en: "Retail", category_ar: "التجزئة", description_en: "Point-of-sale software project.", description_ar: "مشروع برمجيات نقاط البيع.", details_en: "Point-of-sale software project.", details_ar: "مشروع برمجيات نقاط البيع.", features_en: [], features_ar: [] },
+    { catalogKey: "account", icon: Database, title_en: "System Accountant", title_ar: "النظام المحاسبي", category_en: "Finance", category_ar: "المالية", description_en: "Accounting software project.", description_ar: "مشروع برمجيات محاسبية.", details_en: "Accounting software project.", details_ar: "مشروع برمجيات محاسبية.", features_en: [], features_ar: [] }];
+  const normalizeProject = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, "");
+  const projectMatches = (a,b) => [a.title_en,a.title_ar].some(x => x && [b.title_en,b.title_ar].some(y => y && normalizeProject(x) === normalizeProject(y)));
+  const displayProjects = [...(dbProjects.length > 0 ? dbProjects : fallbackProjects), ...catalogProjects.filter(item => !dbProjects.some(existing => projectMatches(item,existing)))];
   const displayServices = dbServices.length > 0 ? dbServices : defaultServices;
 
   const whyItems = [
@@ -1170,6 +1179,7 @@ export default function App() {
                 return (
                   <div className="projectCard" key={project.id || getText(project, "title")}>
                     {project.image_url && <img className="projectImage" src={project.image_url} alt={getText(project, "title")} />}
+                    {!project.image_url && <div className="qjsProjectVisual" aria-hidden="true"><div className="qjsProjectRing"/><Icon size={52}/><span>QJS / DIGITAL</span></div>}
                     <div className="projectTop">
                       <Icon size={34} />
                       <span>{getText(project, "category") || project.tag || "Project"}</span>
