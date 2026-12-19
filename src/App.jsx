@@ -56,6 +56,7 @@ export default function App() {
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
   const [adminSection, setAdminSection] = useState("qjs-admin-overview");
+  const [adminContentSearch, setAdminContentSearch] = useState("");
   const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   const [quotes, setQuotes] = useState([]);
@@ -1520,7 +1521,7 @@ export default function App() {
               </div>
 
               <nav className="qjsAdminNav" aria-label={isAr?"أقسام الإدارة":"Admin sections"}>
-                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} aria-pressed={adminSection===id} onClick={()=>{setAdminSection(id);setOpenAdminForm("");}}><Icon size={19}/>{label}</button>)}
+                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} aria-pressed={adminSection===id} onClick={()=>{setAdminSection(id);setAdminContentSearch("");setOpenAdminForm("");}}><Icon size={19}/>{label}</button>)}
               </nav>
               <div className="qjsAdminBanner" id="qjs-admin-overview" hidden={adminSection!=="qjs-admin-overview"}><div><span>Q JORDAN SOFT / MANAGEMENT</span><h2>{isAr?"مركز التحكم الرقمي":"Digital command center"}</h2><p>{isAr?"إدارة محتوى الموقع ومتابعة طلبات العملاء من مكان واحد.":"Manage website content and customer inquiries in one workspace."}</p></div><div className="qjsAdminBannerIcon" aria-hidden="true"><LayoutDashboard size={64}/></div></div>
               <div className="grid stats" hidden={adminSection!=="qjs-admin-overview"}>
@@ -1674,9 +1675,11 @@ export default function App() {
               )}
 
               <div className="quotesSection" id="qjs-admin-projects" hidden={adminSection!=="qjs-admin-projects"}>
-                <h2>{content.projects}</h2>
-                <div className="quotesGrid">
-                  {dbProjects.map((project) => (
+                <div className="qjsContentHeading"><div className="qjsContentSymbol"><Boxes size={30}/></div><div><h2>{content.projects}</h2><p>{isAr?"إدارة المحتوى المنشور":"Manage published content"} · {dbProjects.length}</p></div></div>
+                <div className="qjsPortfolioTools"><input type="search" value={adminContentSearch} onChange={e=>setAdminContentSearch(e.target.value)} aria-label={isAr?"بحث المحتوى":"Search content"} placeholder={isAr?"ابحث بالاسم أو الوصف...":"Search by title or description..."}/><button type="button" className="secondary" onClick={()=>setAdminContentSearch("")}>{isAr?"مسح البحث":"Clear search"}</button></div>
+                {!dbProjects.some(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())) && <div className="qjsContentEmpty"><Boxes size={40}/><strong>{isAr?"لا توجد نتائج":"No results"}</strong><p>{isAr?"أضف محتوى جديداً أو غيّر عبارة البحث.":"Add content or change your search."}</p></div>}
+                <div className="quotesGrid qjsContentGrid">
+                  {dbProjects.filter(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())).map((project) => (
                     <div className="quoteCard" key={project.id}>
                       {project.image_url && <img className="projectImage" src={project.image_url} alt={getText(project, "title")} />}
                       <div className="quoteTop">
@@ -1704,9 +1707,11 @@ export default function App() {
               </div>
 
               <div className="quotesSection" id="qjs-admin-services" hidden={adminSection!=="qjs-admin-services"}>
-                <h2>{content.servicesTitle}</h2>
-                <div className="quotesGrid">
-                  {dbServices.map((service) => (
+                <div className="qjsContentHeading"><div className="qjsContentSymbol"><Layers3 size={30}/></div><div><h2>{content.servicesTitle}</h2><p>{isAr?"إدارة المحتوى المنشور":"Manage published content"} · {dbServices.length}</p></div></div>
+                <div className="qjsPortfolioTools"><input type="search" value={adminContentSearch} onChange={e=>setAdminContentSearch(e.target.value)} aria-label={isAr?"بحث المحتوى":"Search content"} placeholder={isAr?"ابحث بالاسم أو الوصف...":"Search by title or description..."}/><button type="button" className="secondary" onClick={()=>setAdminContentSearch("")}>{isAr?"مسح البحث":"Clear search"}</button></div>
+                {!dbServices.some(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())) && <div className="qjsContentEmpty"><Layers3 size={40}/><strong>{isAr?"لا توجد نتائج":"No results"}</strong><p>{isAr?"أضف محتوى جديداً أو غيّر عبارة البحث.":"Add content or change your search."}</p></div>}
+                <div className="quotesGrid qjsContentGrid">
+                  {dbServices.filter(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())).map((service) => (
                     <div className="quoteCard" key={service.id}>
                       <div className="quoteTop"><h3>{getText(service, "title")}</h3></div>
                       <div className="quoteMessage">{getText(service, "description")}</div>
@@ -1720,9 +1725,11 @@ export default function App() {
               </div>
 
               <div className="quotesSection" id="qjs-admin-packages" hidden={adminSection!=="qjs-admin-packages"}>
-                <h2>{content.packagesTitle}</h2>
-                <div className="quotesGrid">
-                  {dbPackages.map((pkg) => (
+                <div className="qjsContentHeading"><div className="qjsContentSymbol"><Gem size={30}/></div><div><h2>{content.packagesTitle}</h2><p>{isAr?"إدارة المحتوى المنشور":"Manage published content"} · {dbPackages.length}</p></div></div>
+                <div className="qjsPortfolioTools"><input type="search" value={adminContentSearch} onChange={e=>setAdminContentSearch(e.target.value)} aria-label={isAr?"بحث المحتوى":"Search content"} placeholder={isAr?"ابحث بالاسم أو الوصف...":"Search by title or description..."}/><button type="button" className="secondary" onClick={()=>setAdminContentSearch("")}>{isAr?"مسح البحث":"Clear search"}</button></div>
+                {!dbPackages.some(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())) && <div className="qjsContentEmpty"><Gem size={40}/><strong>{isAr?"لا توجد نتائج":"No results"}</strong><p>{isAr?"أضف محتوى جديداً أو غيّر عبارة البحث.":"Add content or change your search."}</p></div>}
+                <div className="quotesGrid qjsContentGrid">
+                  {dbPackages.filter(item=>[getText(item,"title"),getText(item,"description")].join(" ").toLowerCase().includes(adminContentSearch.trim().toLowerCase())).map((pkg) => (
                     <div className="quoteCard" key={pkg.id}>
                       <div className="quoteTop"><h3>{getText(pkg, "title")}</h3><span>{pkg.price}</span></div>
                       <div className="quoteMessage">{getText(pkg, "description")}</div>
