@@ -51,7 +51,8 @@ export default function App() {
   };
 
   const [page, setPage] = useState(getPageFromPath);
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState(() => localStorage.getItem("qjs_lang") === "ar" ? "ar" : "en");
+  useEffect(() => { localStorage.setItem("qjs_lang", lang); document.documentElement.lang = lang; }, [lang]);
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
 
@@ -1480,6 +1481,18 @@ export default function App() {
               </div>
 
               <div className="qjsAdminIntro"><strong>{isAr ? "مركز إدارة المحتوى" : "Content management center"}</strong><p>{isAr ? "إدارة المشاريع والصور والخدمات والعروض ومعلومات التواصل." : "Manage projects, screenshots, services, offers and contact information."}</p></div>
+              <section className="qjsCatalogAdmin">
+                <h2>{isAr ? "إدارة الأنظمة المقترحة" : "Manage suggested systems"}</h2>
+                <p>{isAr ? "اختر نظاماً لتعبئة نموذج المشروع، ثم احفظه لإدارة صوره وروابطه من قاعدة البيانات." : "Choose a system to prefill the project form, then save it to manage screenshots and links in the database."}</p>
+                <div className="qjsCatalogAdminGrid">
+                  {catalogProjects.filter(item => !dbProjects.some(existing => projectMatches(item, existing))).map(item => <button type="button" key={item.catalogKey} onClick={() => {
+                    setEditingProjectId(null);
+                    setProjectForm({...emptyProject, title_en:item.title_en,title_ar:item.title_ar,category_en:item.category_en,category_ar:item.category_ar,description_en:item.description_en,description_ar:item.description_ar,details_en:item.details_en,details_ar:item.details_ar});
+                    setOpenAdminForm("project");
+                  }}><PlusCircle size={18}/>{getText(item,"title")}</button>)}
+                </div>
+                {!catalogProjects.some(item => !dbProjects.some(existing => projectMatches(item,existing))) && <p>{isAr ? "جميع الأنظمة المقترحة محفوظة." : "All suggested systems are saved."}</p>}
+              </section>
               <div className="adminActionsBar">
                 {adminOpenButton("project", content.addProject)}
                 {adminOpenButton("screenshots", content.addScreenshots)}
