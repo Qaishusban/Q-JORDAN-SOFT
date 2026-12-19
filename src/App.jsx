@@ -55,6 +55,7 @@ export default function App() {
   useEffect(() => { localStorage.setItem("qjs_lang", lang); document.documentElement.lang = lang; }, [lang]);
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
+  const [showAdminPassword, setShowAdminPassword] = useState(false);
 
   const [quotes, setQuotes] = useState([]);
   const [dbProjects, setDbProjects] = useState([]);
@@ -1458,12 +1459,13 @@ export default function App() {
                 <p>{content.adminText}</p>
               </div>
 
-              <form className="quoteForm" onSubmit={loginAdmin}>
-                <input placeholder={content.email} value={adminLogin.email} onChange={(e) => setAdminLogin({ ...adminLogin, email: e.target.value })} />
-                <input type="password" placeholder={content.password} value={adminLogin.password} onChange={(e) => setAdminLogin({ ...adminLogin, password: e.target.value })} />
-                <button type="submit" disabled={loading}>
-                  {loading ? (isAr ? "جاري الدخول..." : "Logging in...") : content.adminLogin}
-                </button>
+              <form className="quoteForm qjsAdminLogin" onSubmit={loginAdmin}>
+                <div className="qjsLoginArt" aria-hidden="true"><div className="qjsLoginOrbit"/><div className="qjsLoginShield"><ShieldCheck size={58}/></div><span>Q JORDAN SOFT</span></div>
+                <h2>{isAr?"دخول الإدارة":"Administrator sign in"}</h2>
+                <label>{content.email}<input type="email" autoComplete="username" required placeholder={content.email} value={adminLogin.email} onChange={e=>setAdminLogin({...adminLogin,email:e.target.value})}/></label>
+                <label>{content.password}<input type={showAdminPassword?"text":"password"} autoComplete="current-password" required placeholder={content.password} value={adminLogin.password} onChange={e=>setAdminLogin({...adminLogin,password:e.target.value})}/></label>
+                <label className="qjsShowPassword"><input type="checkbox" checked={showAdminPassword} onChange={e=>setShowAdminPassword(e.target.checked)}/>{isAr?"إظهار كلمة المرور":"Show password"}</label>
+                <button type="submit" disabled={loading}>{loading?(isAr?"جاري الدخول...":"Logging in..."):<><Shield size={17}/> {content.adminLogin}</>}</button>
               </form>
             </>
           ) : (
