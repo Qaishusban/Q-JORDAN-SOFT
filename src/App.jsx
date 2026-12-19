@@ -1175,14 +1175,15 @@ export default function App() {
               <h2>{content.servicesTitle}</h2>
             </div>
             <div className="grid">
-              {displayServices.map((item) => {
-                const Icon = item.icon || Code2;
+              {displayServices.map((item, index) => {
+                const Icon = typeof item.icon === "function" || (item.icon && typeof item.icon === "object" && item.icon.$typeof) ? item.icon : [Code2, MonitorSmartphone, LayoutDashboard][index % 3];
                 return (
-                  <div className="card" key={item.id || getText(item, "title")}>
-                    <Icon size={32} />
+                  <article className="card qjsServiceCard" key={item.id || getText(item, "title")}>
+                    <div className="qjsServiceArt" aria-hidden="true"><div className="qjsServiceOrbit"/><div className="qjsServiceCube"><Icon size={42}/></div><span>0{index+1}</span></div>
                     <h3>{getText(item, "title")}</h3>
                     <p>{getText(item, "description")}</p>
-                  </div>
+                    <button type="button" className="secondary qjsServiceAction" onClick={()=>navigateToPage("quote")}>{isAr?"اطلب الخدمة":"Request this service"}</button>
+                  </article>
                 );
               })}
             </div>
