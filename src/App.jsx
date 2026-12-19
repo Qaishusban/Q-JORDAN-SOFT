@@ -1023,6 +1023,14 @@ export default function App() {
     </button>
   );
 
+  const requestRelatedQuote = (item, kind) => {
+    const title = getText(item,"title");
+    const intro = isAr ? `أرغب بالاستفسار عن ${kind==="project"?"نظام مشابه لـ":"خدمة"}: ${title}` : `I am interested in ${kind==="project"?"a system similar to":"the service"}: ${title}`;
+    setFormData(prev => ({...prev, message: prev.message.includes(intro) ? prev.message : [intro,prev.message].filter(Boolean).join("\n\n")}));
+    setSelectedProject(null);
+    navigateToPage("quote");
+  };
+
   const navigateToPage = (targetPage) => {
     const pathMap = {
       home: "/",
@@ -1187,7 +1195,7 @@ export default function App() {
                     <div className="qjsServiceArt" aria-hidden="true"><div className="qjsServiceOrbit"/><div className="qjsServiceCube"><Icon size={42}/></div><span>0{index+1}</span></div>
                     <h3>{getText(item, "title")}</h3>
                     <p>{getText(item, "description")}</p>
-                    <button type="button" className="secondary qjsServiceAction" onClick={()=>navigateToPage("quote")}>{isAr?"اطلب الخدمة":"Request this service"}</button>
+                    <button type="button" className="secondary qjsServiceAction" onClick={()=>requestRelatedQuote(item,"service")}>{isAr?"اطلب الخدمة":"Request this service"}</button>
                   </article>
                 );
               })}
@@ -1447,6 +1455,7 @@ export default function App() {
               </select></label>
               <label className="qjsQuoteWide">{content.idea}<textarea placeholder={content.idea} rows="5" value={formData.message} onChange={e=>setFormData({...formData,message:e.target.value})}/></label>
             </div>
+            <div className="qjsQuoteTrust"><ShieldCheck size={20}/><div><strong>{isAr?"طلب مخصص لمشروعك":"A tailored project inquiry"}</strong><small>{isAr?"راجع التفاصيل وأضف احتياجاتك قبل الإرسال.":"Review the details and add your requirements before submitting."}</small></div></div>
             <p className="qjsQuoteNote"><Info size={16}/>{isAr?"إرسال الطلب لا يعني الموافقة على أي تكلفة.":"Submitting an inquiry does not constitute acceptance of any charges."}</p>
             <button type="submit" disabled={loading}>{loading?(isAr?"جاري الإرسال...":"Sending..."):<><Send size={16}/> {content.submit}</>}</button>
           </form>
@@ -1852,7 +1861,7 @@ export default function App() {
                   <Download size={16} /> {content.downloadApp}
                 </a>
               )}
-              <button className="primary" onClick={() => { setSelectedProject(null); navigateToPage("quote"); }}>{content.contactUs}</button>
+              <button className="primary" onClick={() => requestRelatedQuote(selectedProject,"project")}>{content.contactUs}</button>
               <button className="secondary" onClick={() => setSelectedProject(null)}>{content.close}</button>
             </div>
           </div>
