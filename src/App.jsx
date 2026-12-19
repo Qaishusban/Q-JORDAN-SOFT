@@ -75,6 +75,10 @@ export default function App() {
 
   const [selectedProject, setSelectedProject] = useState(null);
   const [portfolioSearch, setPortfolioSearch] = useState("");
+  const [demoPlaying, setDemoPlaying] = useState(false);
+  const [demoStep, setDemoStep] = useState(0);
+  useEffect(() => { setDemoPlaying(false); setDemoStep(0); }, [selectedProject]);
+  useEffect(() => { if (!demoPlaying) return; const timer = window.setInterval(() => setDemoStep(step => (step + 1) % 3), 3500); return () => window.clearInterval(timer); }, [demoPlaying]);
   const [portfolioCategory, setPortfolioCategory] = useState("");
   useEffect(() => {
     if (!selectedProject) return;
@@ -1741,6 +1745,20 @@ export default function App() {
               </div>
             </div>
 
+            <section className="qjsDemo" aria-label={isAr ? "عرض تعريفي" : "Product introduction"}>
+              <div className="qjsDemoStage" key={demoStep}>
+                <div className="qjsDemoOrbit" aria-hidden="true"/>
+                {demoStep === 0 ? <MonitorSmartphone size={58}/> : demoStep === 1 ? <Layers3 size={58}/> : <MessageSquareQuote size={58}/>}
+                <small>Q JORDAN SOFT</small>
+                <h3>{demoStep === 0 ? getText(selectedProject,"title") : demoStep === 1 ? (isAr ? "عن النظام" : "About the system") : (isAr ? "تواصل معنا" : "Contact us")}</h3>
+                <p>{demoStep === 0 ? (getText(selectedProject,"category") || selectedProject.tag) : demoStep === 1 ? getText(selectedProject,"description") : (isAr ? "ناقش احتياجات مشروعك معنا" : "Discuss your project requirements with us")}</p>
+              </div>
+              <div className="qjsDemoControls">
+                <button type="button" className="secondary" onClick={() => setDemoPlaying(v => !v)}>{demoPlaying ? (isAr ? "إيقاف مؤقت" : "Pause") : (isAr ? "تشغيل العرض" : "Play introduction")}</button>
+                {[0,1,2].map(step => <button type="button" key={step} aria-label={`Slide ${step+1}`} aria-pressed={demoStep===step} onClick={() => setDemoStep(step)}>{step+1}</button>)}
+                <small>{isAr ? "عرض متحرك توضيحي" : "Animated illustration"}</small>
+              </div>
+            </section>
             <div className="projectScreenshotsSection">
               <div className="galleryHeader">
                 <span className="badge"><Images size={16} /> {content.screenshotsTitle}</span>
