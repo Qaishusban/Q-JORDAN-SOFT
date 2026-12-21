@@ -7,7 +7,7 @@ async function request(action,extra={},retry=true){
 }
 const qjaRPC=(name,data={})=>request('rpc',{name,data});
 function cloudIndicator(){return '<button class="btn cloud-pill '+(cloudMode==='cloud'&&!cloudDirty?'cloud-good':'')+'" onclick="cloudPanel()">◉ '+syncText()+'</button>'}
-function refreshCloudIndicator(){let el=document.querySelector('#cloud-indicator');if(el)el.innerHTML=cloudIndicator()}
+function refreshCloudIndicator(){let el=document.querySelector('#cloud-indicator');if(el)el.innerHTML=cloudIndicator();const f=document.querySelector('#footer-state');if(f)f.innerHTML=footerState()}
 function qjaPersist(){if(cloudMode==='local'){if(entry==='demo')localStorage.setItem('qj-agency-v1',JSON.stringify(db));return;}cloudDirty=true;refreshCloudIndicator();void cloudFlush()}
 async function cloudFlush(){if(cloudMode!=='cloud'||cloudSaving||cloudBlocked||!cloudDirty)return;let epoch=cloudEpoch;cloudSaving=true;refreshCloudIndicator();try{while(cloudDirty&&epoch===cloudEpoch){let snap=structuredClone(db);cloudDirty=false;let rev=await qjaRPC('qja_save_workspace',{p_revision:cloudRevision,p_state:snap});if(epoch!==cloudEpoch)return;cloudRevision=Number(rev)}}catch(e){if(epoch!==cloudEpoch)return;cloudDirty=true;cloudBlocked=e.code==='40001';cloudMessage=e.status===401?t('انتهت الجلسة. صدّر نسخة احتياطية قبل تسجيل الدخول.','Session expired. Export a backup before signing in.'):t('تعذر الحفظ. أعد المحاولة.','Unable to save. Retry.');toast(cloudMessage)}finally{if(epoch===cloudEpoch){cloudSaving=false;refreshCloudIndicator()}}}
 function emptyWorkspace(){let state=structuredClone(seed);for(const k of ['companies','tasks','campaigns','leads','posts','ledger','designs','audit'])state[k]=[];state.chats={};state.connections={};state.staff={};return state}
