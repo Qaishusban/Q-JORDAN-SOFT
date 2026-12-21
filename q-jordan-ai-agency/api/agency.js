@@ -5,9 +5,13 @@ export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  const send=(status,data)=>res.status(status).json(data);
+ const url=(process.env.QJA_SUPABASE_URL||'').trim(),key=(process.env.QJA_SUPABASE_PUBLISHABLE_KEY||'').trim();
+ if(req.method==='GET'){
+  if(!url || !key)return send(503,{ready:false,reason:'configuration'});
+  try{const h=await fetch(url+'/auth/v1/health',{headers:{apikey:key},signal:AbortSignal.timeout(8000)});return send(h.ok?200:503,{ready:h.ok,reason:h.ok?'ready':'upstream',status:h.status});}catch(e){return send(503,{ready:false,reason:'network'});}
+ }
  if(req.method!=='POST')return send(405,{message:'Method not allowed'});
  if(req.headers.origin!=='https://'+req.headers.host || !String(req.headers['content-type']||'').startsWith('application/json'))return send(403,{message:'Origin denied'});
- const url=process.env.QJA_SUPABASE_URL,key=process.env.QJA_SUPABASE_PUBLISHABLE_KEY;
  if(!/^https:\/\/[a-z0-9-]+\.supabase\.co$/.test(url||'')||!key?.startsWith('sb_publishable_'))return send(503,{message:'Service not configured'});
  let body=req.body; if(typeof body==='string')try{body=JSON.parse(body)}catch{return send(400,{message:'Invalid request'})};
  if(!body||typeof body!=='object'||Array.isArray(body))return send(400,{message:'Invalid request'});
@@ -23,7 +27,7 @@ export default async function handler(req,res){
   if(body.action==='login'){
    if(typeof body.email!=='string'||typeof body.password!=='string'||body.email.length>320||body.password.length>1024)return send(400,{message:'Invalid credentials'});
    const auth=await upstream('/auth/v1/token?grant_type=password',{email:body.email,password:body.password});
-   if(!auth.ok)return send(auth.status===429?429:401,{message:'Login failed'});
+   if(!auth.ok){console.info('QJA auth response',auth.status);return send(auth.status===429?429:[400,401].includes(auth.status)?401:502,{message:'Login failed'});}
    const access=auth.data?.access_token;
    if(!access)return send(502,{message:'Authentication unavailable'});
    const workspace=await rpc('qja_load_workspace',{},access);
@@ -40,5 +44,5 @@ export default async function handler(req,res){
   if(result.status===401)setCookie('',0);
   if(!result.ok)return send(result.status,{message:result.data?.code==='40001'?'Workspace conflict':'Agency request failed',code:result.data?.code});
   return send(200,result.data);
- }catch{return send(502,{message:'Service temporarily unavailable'})}
+ }catch(e){console.warn('QJA gateway failure',e?.name,e?.cause?.code||'');return send(502,{message:'Service temporarily unavailable'})}
 };
