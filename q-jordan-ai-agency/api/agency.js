@@ -1,7 +1,7 @@
 // Same-origin gateway: only agency RPCs; never return upstream tokens or keys.
 const allowed = new Set(['qja_load_workspace','qja_save_workspace','qja_agent_jobs','qja_agent_command','qja_agent_events']);
 const cookie='__Host-qja_session';
-module.exports=async function handler(req,res){
+export default async function handler(req,res){
  res.setHeader('Cache-Control','no-store');
  res.setHeader('X-Content-Type-Options','nosniff');
  const send=(status,data)=>res.status(status).json(data);
