@@ -1,0 +1,9 @@
+{
+  "name": "q-jordan-ai-agency",
+  "version": "2.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "build": "node scripts/configure.mjs"
+  }
+}
