@@ -32,6 +32,10 @@ import {
   ServerCog,
   Smartphone,
   Users,
+  UserCircle,
+  Headphones,
+  ArrowLeft,
+  ArrowRight,
   Shield,
   ShieldCheck,
   Sparkles,
@@ -41,18 +45,25 @@ import {
 } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import "./App.css";
+import { HeroShowcase, CustomerPortal, DocumentFrame, SupportContacts, WebsitePrivacy, HelpCenter } from "./PremiumExperience";
 
 const BRAND_LOGO = `${import.meta.env.BASE_URL}logo.png`;
-
+const PORTAL_CONFIGURED = import.meta.env.VITE_QJS_PORTAL_ENABLED === "true";
+const ROUTES = { home: "/", quote: "/request-quote", admin: "/admin", account: "/account", privacy: "/privacy-policy", support: "/support", websitePrivacy: "/website-privacy", help: "/help-center" };
+const routePath = (page) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${ROUTES[page] || "/"}`;
 export default function App() {
   const getPageFromPath = () => {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
-    if (path === "/privacy-policy") return "privacy";
-    if (path === "/support") return "support";
-    return "home";
+    return Object.keys(ROUTES).find(key => (routePath(key).replace(/\/+$/, "") || "/") === path) || "home";
   };
 
   const [page, setPage] = useState(getPageFromPath);
+  useEffect(() => {
+    const meta = document.createElement("meta");
+    meta.name="robots"; meta.content="noindex, nofollow";
+    if (page === "admin" || page === "account") document.head.append(meta);
+    return ()=>meta.remove();
+  }, [page]);
   useEffect(() => {
     const root = document.querySelector(".site");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -115,6 +126,35 @@ export default function App() {
   useEffect(() => { localStorage.setItem("qjs_lang", lang); document.documentElement.lang = lang; }, [lang]);
   const [loading, setLoading] = useState(false);
   const [admin, setAdmin] = useState(null);
+  const [session, setSession] = useState(null);
+  const [authConfigured, setAuthConfigured] = useState(false);
+  const [customerEnabled, setCustomerEnabled] = useState(false);
+  const [adminNotice, setAdminNotice] = useState("");
+  useEffect(() => {
+    // Remove the legacy client-side administrator record; it is not authorization.
+    localStorage.removeItem("qjs_admin");
+    if (!PORTAL_CONFIGURED) return;
+    let active = true;
+    (async () => {
+      const {data,error} = await supabase.from("qjs_portal_settings").select("customer_enabled").eq("id",1).maybeSingle();
+      if (!active || error || !data) return;
+      setAuthConfigured(true);
+      setCustomerEnabled(data.customer_enabled === true);
+    })();
+    const {data:{subscription}} = supabase.auth.onAuthStateChange((_event, current) => {
+      if (active) setSession(current || null);
+    });
+    return () => {active=false;subscription.unsubscribe();};
+  }, []);
+  useEffect(() => {
+    let active=true;
+    setAdmin(null);
+    setQuotes([]);
+    if (!authConfigured || !session?.user?.id) return;
+    supabase.from("qjs_website_admins").select("user_id").eq("user_id",session.user.id).maybeSingle()
+      .then(({data,error})=>{if(active && !error && data) setAdmin({id:data.user_id,email:session.user.email});});
+    return ()=>{active=false;};
+  }, [authConfigured,session?.user?.id]);
   const [adminSection, setAdminSection] = useState("qjs-admin-overview");
   const [adminContentSearch, setAdminContentSearch] = useState("");
   const [showAdminPassword, setShowAdminPassword] = useState(false);
@@ -226,21 +266,21 @@ export default function App() {
 
   const t = {
     en: {
-      studio: "Premium Software Studio",
+      studio: "Software development studio",
       navHome: "Home",
-      navQuote: "Request Quote",
+      navQuote: "Request a quotation",
       navAdmin: "Admin",
       navServices: "Services",
       navPortfolio: "Portfolio",
       navAbout: "About",
       navContact: "Contact",
       badge: "Modern Software Solutions",
-      heroTitle: "Premium Software Solutions",
-      heroWow: "Built for Real Business Growth",
+      heroTitle: "Integrated software solutions",
+      heroWow: "Designed for business growth",
       heroText:
-        "Welcome to Q Jordan Soft. We design and build modern websites, mobile apps, dashboards, and complete business systems that are elegant, reliable, and ready to scale.",
-      quoteBtn: "Request Quote",
-      adminBtn: "Admin Dashboard",
+        "Q Jordan Soft develops websites, mobile applications, management dashboards and integrated business systems tailored to organisational requirements.",
+      quoteBtn: "Request a quotation",
+      adminBtn: "Administration",
       command: "Business Command Center",
       quoteRequests: "Quote Requests",
       totalQuoteRequests: "Total quote requests",
@@ -248,11 +288,11 @@ export default function App() {
       activeProjects: "Active projects",
       clients: "Clients",
       registeredClients: "Registered clients",
-      servicesTitle: "What We Can Do For You",
+      servicesTitle: "Our software services",
       servicesKicker: "OUR SERVICES",
       portfolioBadge: "Our Work",
-      portfolioTitle: "Applications & Systems Showcase",
-      portfolioText: "Examples of systems and applications presented professionally.",
+      portfolioTitle: "Software solutions portfolio",
+      portfolioText: "Explore our software solutions across industries and business functions.",
       viewProject: "View Project",
       close: "Close",
       technologies: "Technologies",
@@ -261,25 +301,25 @@ export default function App() {
       contactUs: "Request Similar Project",
       downloadApp: "Download App",
       packagesTitle: "Service Packages",
-      packagesText: "Professional offers prepared for your next digital project.",
+      packagesText: "Explore the available service packages and request a tailored quotation.",
       whyBadge: "WHY Q JORDAN SOFT",
-      whyTitle: "Why Clients Trust Our Systems",
+      whyTitle: "Our development approach",
       whyText:
-        "We do not just build a website. We build an experience that impresses clients from the first second.",
-      quotePageBadge: "Request Quote",
-      quotePageTitle: "Submit your project request and let Q JORDAN SOFT craft a complete digital experience that combines modern design, high performance, and scalability to turn your idea into a successful professional project.",
+        "We prioritise usability, maintainability, performance and scalable architecture in every solution.",
+      quotePageBadge: "Request a quotation",
+      quotePageTitle: "Provide your project requirements and contact details so our team can review your needs and prepare a tailored quotation.",
       quotePageText: "",
       name: "Full Name / Company Name",
       email: "Email",
       phone: "Phone Number",
-      idea: "Tell us about your project",
+      idea: "Project requirements",
       submit: "Submit Quote Request",
-      adminTitle: "Admin Dashboard",
+      adminTitle: "Administration",
       adminText: "",
       password: "Password",
-      adminLogin: "Admin Login",
-      logout: "Logout",
-      invalidLogin: "Invalid login details",
+      adminLogin: "Administrator sign-in",
+      logout: "Sign out",
+      invalidLogin: "Unable to sign in. Verify your credentials.",
       noQuotes: "No quote requests yet.",
       addProject: "Project",
       addService: "Service",
@@ -360,10 +400,10 @@ export default function App() {
       backHome: "Back to Home",
     },
     ar: {
-      studio: "استوديو برمجي احترافي",
+      studio: "تطوير الحلول البرمجية",
       navHome: "الرئيسية",
       navQuote: "طلب عرض سعر",
-      navAdmin: "الأدمن",
+      navAdmin: "الإدارة",
       navServices: "الخدمات",
       navPortfolio: "الأعمال",
       navAbout: "من نحن",
@@ -372,9 +412,9 @@ export default function App() {
       heroTitle: "حلول برمجية احترافية",
       heroWow: "مصممة لنمو أعمالك بثقة",
       heroText:
-        "مرحبًا بك في Q Jordan Soft. نصمّم ونطوّر مواقع إلكترونية، تطبيقات موبايل، لوحات تحكم، وأنظمة أعمال متكاملة بشكل أنيق وموثوق وقابل للتوسع.",
+        "تطوّر Q Jordan Soft مواقع إلكترونية وتطبيقات للهواتف الذكية ولوحات تحكم وأنظمة أعمال متكاملة وفق متطلبات المنشآت.",
       quoteBtn: "اطلب عرض سعر",
-      adminBtn: "لوحة الأدمن",
+      adminBtn: "لوحة الإدارة",
       command: "مركز إدارة الأعمال",
       quoteRequests: "طلبات عروض الأسعار",
       totalQuoteRequests: "إجمالي طلبات العروض",
@@ -382,42 +422,42 @@ export default function App() {
       activeProjects: "مشاريع فعالة",
       clients: "العملاء",
       registeredClients: "عملاء مسجلين",
-      servicesTitle: "ماذا يمكننا أن نقدم لك",
+      servicesTitle: "خدمات التطوير البرمجي",
       servicesKicker: "خدماتنا",
       portfolioBadge: "أعمالنا",
-      portfolioTitle: "عرض التطبيقات والأنظمة",
-      portfolioText: "نماذج من الأنظمة والتطبيقات التي يمكن عرضها للعملاء بشكل احترافي.",
+      portfolioTitle: "محفظة الحلول البرمجية",
+      portfolioText: "تعرّف على الحلول البرمجية المصممة لمختلف القطاعات والعمليات.",
       viewProject: "عرض المشروع",
       close: "إغلاق",
       technologies: "التقنيات المستخدمة",
-      features: "مميزات المشروع",
+      features: "خصائص المشروع",
       projectDetails: "تفاصيل المشروع",
-      contactUs: "اطلب مشروع مشابه",
-      downloadApp: "تحميل التطبيق",
+      contactUs: "طلب مشروع مماثل",
+      downloadApp: "تنزيل التطبيق",
       packagesTitle: "عروض وباقات الخدمات",
-      packagesText: "عروض احترافية جاهزة لمشروعك الرقمي القادم.",
+      packagesText: "اطّلع على باقات الخدمات المتاحة واطلب عرض سعر مخصصاً.",
       whyBadge: "لماذا Q JORDAN SOFT",
-      whyTitle: "لماذا يثق العملاء بأنظمتنا",
-      whyText: "نحن لا نبني مجرد موقع، نحن نبني تجربة تخلي العميل ينبهر من أول ثانية.",
+      whyTitle: "منهجية التطوير",
+      whyText: "نعتمد منهجية تطوير تركز على سهولة الاستخدام والأداء واستدامة الحلول وقابليتها للتوسع.",
       quotePageBadge: "طلب عرض سعر",
-      quotePageTitle: "قدّم طلب مشروعك ودع فريق Q JORDAN SOFT يطوّر لك تجربة رقمية متكاملة تجمع بين التصميم العصري، الأداء العالي، وقابلية التوسع، لنساعدك على تحويل فكرتك إلى مشروع ناجح ومميز.",
+      quotePageTitle: "قدّم متطلبات مشروعك وبيانات التواصل، ليتمكن فريقنا من دراسة احتياجاتك وإعداد عرض سعر مخصص.",
       quotePageText: "",
       name: "الاسم الكامل / اسم الشركة",
       email: "البريد الإلكتروني",
       phone: "رقم الهاتف",
-      idea: "احكيلنا عن فكرة مشروعك",
+      idea: "متطلبات المشروع",
       submit: "إرسال طلب عرض السعر",
-      adminTitle: "لوحة تحكم الأدمن",
+      adminTitle: "لوحة تحكم الإدارة",
       adminText: "",
       password: "كلمة المرور",
-      adminLogin: "دخول الأدمن",
-      logout: "تسجيل خروج",
+      adminLogin: "دخول الإدارة",
+      logout: "تسجيل الخروج",
       invalidLogin: "بيانات الدخول غير صحيحة",
-      noQuotes: "لا يوجد طلبات عرض سعر حتى الآن.",
+      noQuotes: "لا توجد طلبات عروض أسعار حتى الآن.",
       addProject: "مشروع",
       addService: "خدمة",
       addPackage: "عرض / باقة",
-      editFooter: "الفوتر والتواصل",
+      editFooter: "تذييل الموقع ومعلومات التواصل",
       save: "حفظ",
       update: "تعديل",
       cancel: "إلغاء",
@@ -428,55 +468,55 @@ export default function App() {
       statusContacted: "تم التواصل",
       statusApproved: "مقبول",
       statusRejected: "مرفوض",
-      projectTitleEn: "اسم المشروع بالإنجليزي",
-      projectTitleAr: "اسم المشروع بالعربي",
-      projectCategoryEn: "تصنيف المشروع بالإنجليزي",
-      projectCategoryAr: "تصنيف المشروع بالعربي",
-      projectDescriptionEn: "وصف مختصر بالإنجليزي",
-      projectDescriptionAr: "وصف مختصر بالعربي",
-      projectDetailsEn: "تفاصيل المشروع بالإنجليزي",
-      projectDetailsAr: "تفاصيل المشروع بالعربي",
-      projectTechnologiesEn: "التقنيات بالإنجليزي مفصولة بفاصلة",
-      projectTechnologiesAr: "التقنيات بالعربي مفصولة بفاصلة",
-      projectFeaturesEn: "المميزات بالإنجليزي مفصولة بفاصلة",
-      projectFeaturesAr: "المميزات بالعربي مفصولة بفاصلة",
-      appUrl: "رابط تحميل التطبيق",
-      serviceTitleEn: "اسم الخدمة بالإنجليزي",
-      serviceTitleAr: "اسم الخدمة بالعربي",
-      serviceDescriptionEn: "وصف الخدمة بالإنجليزي",
-      serviceDescriptionAr: "وصف الخدمة بالعربي",
-      packageTitleEn: "اسم الباقة بالإنجليزي",
-      packageTitleAr: "اسم الباقة بالعربي",
+      projectTitleEn: "اسم المشروع باللغة الإنجليزية",
+      projectTitleAr: "اسم المشروع باللغة العربية",
+      projectCategoryEn: "تصنيف المشروع باللغة الإنجليزية",
+      projectCategoryAr: "تصنيف المشروع باللغة العربية",
+      projectDescriptionEn: "وصف مختصر باللغة الإنجليزية",
+      projectDescriptionAr: "وصف مختصر باللغة العربية",
+      projectDetailsEn: "تفاصيل المشروع باللغة الإنجليزية",
+      projectDetailsAr: "تفاصيل المشروع باللغة العربية",
+      projectTechnologiesEn: "التقنيات باللغة الإنجليزية مفصولة بفاصلة",
+      projectTechnologiesAr: "التقنيات باللغة العربية مفصولة بفاصلة",
+      projectFeaturesEn: "الخصائص باللغة الإنجليزية مفصولة بفاصلة",
+      projectFeaturesAr: "الخصائص باللغة العربية مفصولة بفاصلة",
+      appUrl: "رابط تنزيل التطبيق",
+      serviceTitleEn: "اسم الخدمة باللغة الإنجليزية",
+      serviceTitleAr: "اسم الخدمة باللغة العربية",
+      serviceDescriptionEn: "وصف الخدمة باللغة الإنجليزية",
+      serviceDescriptionAr: "وصف الخدمة باللغة العربية",
+      packageTitleEn: "اسم الباقة باللغة الإنجليزية",
+      packageTitleAr: "اسم الباقة باللغة العربية",
       packagePrice: "سعر الباقة",
-      packageDescriptionEn: "وصف الباقة بالإنجليزي",
-      packageDescriptionAr: "وصف الباقة بالعربي",
-      packageFeaturesEn: "مميزات الباقة بالإنجليزي مفصولة بفاصلة",
-      packageFeaturesAr: "مميزات الباقة بالعربي مفصولة بفاصلة",
+      packageDescriptionEn: "وصف الباقة باللغة الإنجليزية",
+      packageDescriptionAr: "وصف الباقة باللغة العربية",
+      packageFeaturesEn: "خصائص الباقة باللغة الإنجليزية مفصولة بفاصلة",
+      packageFeaturesAr: "خصائص الباقة باللغة العربية مفصولة بفاصلة",
       quoteContact: "التواصل",
       quoteProject: "المشروع",
       quoteMessage: "الرسالة",
       callClient: "اتصال",
-      emailClient: "إيميل",
+      emailClient: "بريد إلكتروني",
       footerPhone: "رقم الهاتف",
-      footerEmail: "الإيميل",
+      footerEmail: "البريد الإلكتروني",
       footerWhatsapp: "واتساب",
       footerFacebook: "فيسبوك",
       footerInstagram: "إنستغرام",
       footerLinkedin: "لينكدإن",
-      footerAddressEn: "العنوان بالإنجليزي",
-      footerAddressAr: "العنوان بالعربي",
+      footerAddressEn: "العنوان باللغة الإنجليزية",
+      footerAddressAr: "العنوان باللغة العربية",
       rights: "© 2026 Q JORDAN SOFT — جميع الحقوق محفوظة",
       darkMode: "الوضع الداكن",
       lightMode: "الوضع الفاتح",
-      addScreenshots: "صور شرح المشروع",
+      addScreenshots: "لقطات شاشة المشروع",
       screenshotsTitle: "صور وشاشات المشروع",
-      screenshotsText: "جولة مرئية توضّح أهم الشاشات والمميزات داخل النظام.",
-      noScreenshots: "لا توجد صور مضافة حتى الآن.",
+      screenshotsText: "جولة مرئية توضّح أهم الشاشات والخصائص داخل النظام.",
+      noScreenshots: "لم تُضف لقطات شاشة بعد.",
       selectProject: "اختر المشروع",
-      screenshotTitleEn: "عنوان الصورة بالإنجليزي",
-      screenshotTitleAr: "عنوان الصورة بالعربي",
-      screenshotDescriptionEn: "وصف الصورة بالإنجليزي",
-      screenshotDescriptionAr: "وصف الصورة بالعربي",
+      screenshotTitleEn: "عنوان لقطة الشاشة باللغة الإنجليزية",
+      screenshotTitleAr: "عنوان لقطة الشاشة باللغة العربية",
+      screenshotDescriptionEn: "وصف الصورة باللغة الإنجليزية",
+      screenshotDescriptionAr: "وصف الصورة باللغة العربية",
       screenshotOrder: "ترتيب العرض",
       screenshotImage: "صورة الشاشة",
       uploadScreenshot: "رفع الصورة",
@@ -490,7 +530,7 @@ export default function App() {
       supportTitle: "دعم Smart School Bus Live",
       supportIntro:
         "هل تحتاج مساعدة في الحساب، ربط المدرسة، الإشعارات، أو التتبع المباشر للحافلة؟ تواصل مع Q Jordan Soft واذكر اسم المدرسة ونوع المستخدم ووصفًا مختصرًا للمشكلة.",
-      backHome: "العودة للرئيسية",
+      backHome: "العودة إلى الصفحة الرئيسية",
     },
   };
 
@@ -512,6 +552,7 @@ export default function App() {
   };
 
   const fetchQuotes = async () => {
+    if (!admin || !authConfigured) return;
     const { data, error } = await supabase
       .from("quote_requests")
       .select("*")
@@ -602,15 +643,14 @@ export default function App() {
     fetchPackages();
     fetchFooter();
 
-    const savedAdmin = localStorage.getItem("qjs_admin");
-    if (savedAdmin) {
-      setAdmin(JSON.parse(savedAdmin));
-      fetchQuotes();
-    }
   }, []);
+  useEffect(() => {
+    if (admin && authConfigured) fetchQuotes();
+  }, [admin, authConfigured]);
 
   const submitQuote = async (e) => {
     e.preventDefault();
+    if (!authConfigured) return;
 
     if (!formData.full_name || !formData.email || !formData.phone) {
       alert(isAr ? "يرجى تعبئة الحقول المطلوبة" : "Please fill required fields");
@@ -631,9 +671,9 @@ export default function App() {
 
       alert(isAr ? "تم إرسال طلب عرض السعر بنجاح" : "Quote request submitted successfully");
       setFormData({ full_name: "", email: "", phone: "", project_type: "Website", message: "" });
-      fetchQuotes();
+      if (admin) fetchQuotes();
     } catch (err) {
-      alert(isAr ? `حدث خطأ: ${err.message}` : `Error: ${err.message}`);
+      alert(isAr ? "تعذّر إرسال الطلب. يرجى إعادة المحاولة لاحقاً." : "The request could not be submitted. Please try again later.");
     } finally {
       setLoading(false);
     }
@@ -655,31 +695,23 @@ export default function App() {
 
   const loginAdmin = async (e) => {
     e.preventDefault();
-
+    if (!authConfigured || loading) return;
+    setLoading(true);
+    setAdminNotice("");
     try {
-      setLoading(true);
-
-      const { data, error } = await supabase
-        .from("admin_users")
-        .select("*")
-        .eq("email", adminLogin.email)
-        .eq("password", adminLogin.password)
-        .single();
-
-      if (error || !data) {
-        alert(content.invalidLogin);
+      const {data,error} = await supabase.auth.signInWithPassword({email:adminLogin.email.trim(),password:adminLogin.password});
+      if (error || !data.user) throw new Error("auth");
+      const membership = await supabase.from("qjs_website_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();
+      if (membership.error || !membership.data) {
+        await supabase.auth.signOut();
+        setAdmin(null);
+        setAdminNotice(isAr ? "هذا الحساب غير مخوّل بالوصول إلى الإدارة." : "This account is not authorised to access administration.");
         return;
       }
-
-      setAdmin(data);
-      localStorage.setItem("qjs_admin", JSON.stringify(data));
-      fetchQuotes();
-      fetchProjects();
-      fetchServices();
-      fetchPackages();
-      fetchFooter();
+      setAdminLogin({email:"",password:""});
+      setAdmin({id:membership.data.user_id,email:data.user.email});
     } catch {
-      alert(content.invalidLogin);
+      setAdminNotice(content.invalidLogin);
     } finally {
       setLoading(false);
     }
@@ -991,13 +1023,13 @@ export default function App() {
     {
       icon: MonitorSmartphone,
       title_en: "Mobile Apps",
-      title_ar: "تطبيقات موبايل",
+      title_ar: "تطبيقات الهواتف الذكية",
       description_en: "Modern Android and iOS applications with premium UI.",
       description_ar: "تطبيقات Android و iOS بتصميم احترافي.",
     },
     {
       icon: LayoutDashboard,
-      title_en: "Admin Dashboards",
+      title_en: "Administration dashboards",
       title_ar: "لوحات تحكم",
       description_en: "Dashboards to manage clients, orders, and content.",
       description_ar: "لوحات تحكم لإدارة العملاء والطلبات والمحتوى.",
@@ -1007,13 +1039,13 @@ export default function App() {
   const fallbackProjects = [
     {
       icon: MonitorSmartphone,
-      tag: isAr ? "نسخة جاهزة" : "Ready Demo",
+      tag: isAr ? "نسخة توضيحية" : "Demonstration version",
       title_en: "Smart School Bus",
-      title_ar: "تطبيق الباص المدرسي الذكي",
-      category_en: "Ready Demo",
-      category_ar: "نسخة جاهزة",
+      title_ar: "تطبيق الحافلة المدرسية الذكية",
+      category_en: "Demonstration version",
+      category_ar: "نسخة توضيحية",
       description_en: "School bus tracking app with notifications, roles, and live maps.",
-      description_ar: "تطبيق تتبع باصات المدارس مع إشعارات فورية، صلاحيات، وخرائط مباشرة.",
+      description_ar: "تطبيق تتبع الحافلات المدرسية مع إشعارات فورية، صلاحيات، وخرائط مباشرة.",
       details_en: "A full smart transportation platform for schools.",
       details_ar: "منصة نقل ذكية كاملة للمدارس.",
       technologies_en: "React Native, Supabase, Maps, Notifications",
@@ -1061,17 +1093,17 @@ export default function App() {
     {
       icon: Zap,
       title: isAr ? "أداء سريع" : "Fast Performance",
-      text: isAr ? "أنظمة سريعة جدًا وتجربة استخدام سلسة وحديثة." : "Fast systems with a smooth and modern user experience.",
+      text: isAr ? "تصميم يراعي كفاءة الأداء وسهولة الاستخدام." : "Fast systems with a smooth and modern user experience.",
     },
     {
       icon: Gem,
-      title: isAr ? "تصميم فاخر" : "Luxury UI Design",
-      text: isAr ? "تصميم احترافي وفخم يعطي ثقة مباشرة للعميل." : "Premium visual design that builds instant client trust.",
+      title: isAr ? "تصميم تجربة المستخدم" : "User experience design",
+      text: isAr ? "واجهات متناسقة وسهلة الاستخدام، مصممة وفق متطلبات العمل." : "Consistent design and accessible interfaces tailored to the workflow.",
     },
     {
       icon: Layers3,
       title: isAr ? "قابل للتوسع" : "Scalable Systems",
-      text: isAr ? "جاهز للتوسع وإضافة أي ميزات مستقبلية بسهولة." : "Ready to grow and add future features easily.",
+      text: isAr ? "بنية قابلة للتطوير وإضافة وظائف مستقبلية." : "Ready to grow and add future features easily.",
     },
     {
       icon: TrendingUp,
@@ -1111,24 +1143,18 @@ export default function App() {
   };
 
   const navigateToPage = (targetPage) => {
-    const pathMap = {
-      home: "/",
-      privacy: "/privacy-policy",
-      support: "/support",
-    };
-
-    const nextPath = pathMap[targetPage] || "/";
+    const nextPath = routePath(targetPage);
     if (window.location.pathname !== nextPath) {
       window.history.pushState({}, "", nextPath);
     }
 
     setPage(targetPage);
     setMobileMenuOpen(false);
-    window.scrollTo({ top: 0, behavior: "smooth" });
+    window.scrollTo({ top: 0, behavior: "instant" });
   };
 
   const scrollToSection = (sectionId) => {
-    setPage("home");
+    if (page !== "home") navigateToPage("home");
     setMobileMenuOpen(false);
     setTimeout(() => {
       document.getElementById(sectionId)?.scrollIntoView({
@@ -1140,7 +1166,8 @@ export default function App() {
 
   const navButton = (key, label, Icon) => (
     <button
-      className={page === key ? "activeNav" : ""}
+      type="button"
+      className={`${page === key ? "activeNav" : ""} ${key === "account" ? "qjsAccountNav" : ""}`}
       onClick={() => navigateToPage(key)}
     >
       <Icon size={17} />
@@ -1182,7 +1209,7 @@ export default function App() {
         </div>
       </div>
       <header className="navbar premiumNavbar">
-        <div className="brand" onClick={() => navigateToPage("home")}>
+        <div className="brand" role="link" tabIndex={0} onClick={() => navigateToPage("home")} onKeyDown={e=>{if(e.key==="Enter")navigateToPage("home");}}> 
           <div className="logo logoImageBox">
             <img src={BRAND_LOGO} alt="Q Jordan Soft Logo" width="512" height="512" />
           </div>
@@ -1203,13 +1230,15 @@ export default function App() {
         </button>
 
         <nav className={`mainNav ${mobileMenuOpen ? "mobileOpen" : ""}`}>
-          {navButton("home", content.navHome, Home)}
-          {navButton("quote", content.navQuote, FileText)}
-          {navScrollButton("services", content.navServices, Boxes)}
-          {navScrollButton("portfolio", content.navPortfolio, Briefcase)}
-          {navScrollButton("about", content.navAbout, Info)}
-          {navScrollButton("contact", content.navContact, Phone)}
-          {navButton("admin", content.navAdmin, Shield)}
+          {page === "admin" ? navButton("home", isAr ? "الموقع الإلكتروني" : "Public website", Home) : <>
+            {navButton("home", content.navHome, Home)}
+            {navButton("quote", content.navQuote, FileText)}
+            {navScrollButton("services", content.navServices, Boxes)}
+            {navScrollButton("portfolio", content.navPortfolio, Briefcase)}
+            {navScrollButton("about", content.navAbout, Info)}
+            {navButton("help", isAr ? "الدعم" : "Support", Headphones)}
+            {navButton("account", isAr ? "بوابة العملاء" : "Customer portal", UserCircle)}
+          </>}
 
           <button className="langBtn" onClick={() => { setLang(isAr ? "en" : "ar"); setMobileMenuOpen(false); }}>
             <Languages size={16} />
@@ -1250,30 +1279,7 @@ export default function App() {
               </div>
             </div>
 
-            <div className="qjsShowcase" aria-label={isAr ? "حلول رقمية" : "Digital solutions"}>
-              <div className="qjsOrbit" aria-hidden="true" /><div className="qjsDepthScene" aria-hidden="true"><div className="qjsDepthRing"/><div className="qjsDepthRing qjsDepthRingTwo"/><div className="qjsDepthNode qjsDepthNodeOne"><Code2 size={22}/></div><div className="qjsDepthNode qjsDepthNodeTwo"><Database size={22}/></div><div className="qjsDepthNode qjsDepthNodeThree"><Globe2 size={22}/></div></div>
-              <div className="qjsDevice">
-                <div className="qjsDeviceBar"><span>● ● ●</span><strong>Q JORDAN SOFT</strong></div>
-                <div className="qjsDeviceBody">
-                  <div className="qjsDeviceSide"><LayoutDashboard /><Layers3 /><Database /><ShieldCheck /></div>
-                  <div className="qjsDeviceMain">
-                    <small>{isAr ? "منصة الحلول الرقمية" : "DIGITAL SOLUTIONS"}</small>
-                    <h3>{isAr ? "تقنية تصنع الفرق" : "Technology that matters"}</h3>
-                    <div className="qjsMiniTiles"><div><Boxes /><strong>{displayProjects.length}</strong><small>{content.projects}</small></div><div><Globe2 /><strong>AR / EN</strong><small>{isAr ? "لغتان" : "Bilingual"}</small></div></div>
-                    <div className="qjsBars" aria-hidden="true">{[35,58,44,72,61,88,76,100].map((h,i)=><i key={i} style={{height:h+"%"}} />)}</div>
-                  </div>
-                </div>
-              </div>
-              <div className="qjsPhone" aria-hidden="true"><div className="qjsPhoneNotch"/><Smartphone size={34}/><strong>QJS</strong><div/><div/><div/><ShieldCheck size={22}/></div>
-              <div className="qjsFloat"><ShieldCheck size={20}/>{isAr ? "حلول متكاملة" : "Integrated solutions"}</div>
-              <button type="button" className="qjsVoice" onClick={() => {
-                if (!("speechSynthesis" in window)) return;
-                if (window.speechSynthesis.speaking) { window.speechSynthesis.cancel(); return; }
-                const voice = new SpeechSynthesisUtterance(isAr ? "مرحباً بكم في كيو جوردان سوفت. نحول أفكاركم إلى حلول رقمية." : "Welcome to Q Jordan Soft. We turn your ideas into digital solutions.");
-                voice.lang = isAr ? "ar-JO" : "en-US";
-                window.speechSynthesis.speak(voice);
-              }}><span aria-hidden="true">◖))</span> {isAr ? "تشغيل أو إيقاف الترحيب" : "Play or stop welcome"}</button>
-            </div>
+            <HeroShowcase ar={isAr} logo={BRAND_LOGO} openPortal={()=>navigateToPage("account")}/>
           </section>
 
           <section id="services" className="section servicesSection">
@@ -1401,15 +1407,24 @@ export default function App() {
               )}
             </div>
 
-            <div className="footerLinks">
-              {footer?.phone && <a href={`tel:${footer.phone}`}>Phone: {footer.phone}</a>}
-              {footer?.email && <a href={`mailto:${footer.email}`}>Email: {footer.email}</a>}
+            <div className="qjsFooterGroups">
+            <div><h3 className="qjsFooterLinksHeading">{isAr ? "معلومات التواصل" : "Contact information"}</h3><div className="footerLinks">
+              <a href={`tel:${footer?.phone||"+962791171687"}`}><Phone size={16}/> <bdi>{footer?.phone||"+962 79 117 1687"}</bdi></a>
+              <a href={`mailto:${footer?.email||"q.jordan.soft@gmail.com"}`}><Mail size={16}/> {footer?.email||"q.jordan.soft@gmail.com"}</a>
               {footer?.whatsapp && <a href={footer.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>}
               {footer?.facebook && <a href={footer.facebook} target="_blank" rel="noreferrer">Facebook</a>}
               {footer?.instagram && <a href={footer.instagram} target="_blank" rel="noreferrer">Instagram</a>}
               {footer?.linkedin && <a href={footer.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
+            </div></div>
+            <div><h3 className="qjsFooterLinksHeading">{isAr ? "الموقع الإلكتروني" : "Website resources"}</h3><div className="footerLinks">
+              <button type="button" onClick={() => navigateToPage("websitePrivacy")}>{isAr ? "خصوصية الموقع" : "Website privacy"}</button>
+              <button type="button" onClick={() => navigateToPage("help")}>{content.supportCenter}</button>
+              <button type="button" onClick={() => navigateToPage("account")}>{isAr ? "بوابة العملاء" : "Customer portal"}</button>
+            </div></div>
+            <div><h3 className="qjsFooterLinksHeading">Smart School Bus Live</h3><div className="footerLinks">
               <button type="button" onClick={() => navigateToPage("privacy")}>{content.privacyPolicy}</button>
-              <button type="button" onClick={() => navigateToPage("support")}>{content.supportCenter}</button>
+              <button type="button" onClick={() => navigateToPage("support")}>{isAr ? "دعم التطبيق" : "App support"}</button>
+            </div></div>
             </div>
 
             <div className="footerBottom">{content.rights}</div>
@@ -1417,34 +1432,13 @@ export default function App() {
         </>
       )}
 
+      {page === "account" && <CustomerPortal key={session?.user?.id || "guest"} ar={isAr} logo={BRAND_LOGO} enabled={authConfigured && customerEnabled} session={session} isAdmin={Boolean(admin)} navigate={navigateToPage}/>}
+      {page === "websitePrivacy" && <WebsitePrivacy ar={isAr} navigate={navigateToPage}/>}
+      {page === "help" && <HelpCenter ar={isAr} navigate={navigateToPage}/>}
       {page === "privacy" && (
-        <main
-          style={{
-            maxWidth: 980,
-            margin: "0 auto",
-            padding: "48px 20px 80px",
-            lineHeight: 1.8,
-          }}
-        >
-          <button className="secondary" type="button" onClick={() => navigateToPage("home")}> 
-            {content.backHome}
-          </button>
-
-          <section
-            style={{
-              marginTop: 24,
-              padding: "32px",
-              borderRadius: 24,
-              background: theme === "dark" ? "rgba(255,255,255,.06)" : "#ffffff",
-              boxShadow: "0 18px 60px rgba(15,23,42,.10)",
-            }}
-          >
-            <span className="badge"><ShieldCheck size={16} /> {content.privacyPolicy}</span>
-            <h1 style={{ marginBottom: 4 }}>{content.privacyTitle}</h1>
-            <p style={{ opacity: 0.72, marginTop: 0 }}>{content.privacyUpdated}</p>
-            <p>{content.privacyIntro}</p>
-
-            <h2>{isAr ? "1. المعلومات التي نجمعها" : "1. Information We Collect"}</h2>
+        <DocumentFrame ar={isAr} title={content.privacyTitle} description={content.privacyIntro} date={content.privacyUpdated} navigate={navigateToPage}
+          toc={[[ "policy-1", isAr?"المعلومات التي نجمعها":"Information we collect"],["policy-2",isAr?"استخدام المعلومات":"Use of information"],["policy-3",isAr?"مشاركة البيانات":"Data sharing"],["policy-4",isAr?"الأمان والاحتفاظ":"Security and retention"],["policy-5",isAr?"بيانات الأطفال والطلاب":"Children and student data"],["policy-6",isAr?"الوصول والتصحيح والحذف":"Access, correction and deletion"],["policy-7",isAr?"التواصل":"Contact"]]}>
+            <h2 id="policy-1">{isAr ? "1. المعلومات التي نجمعها" : "1. Information We Collect"}</h2>
             <ul>
               <li>{isAr ? "معلومات الحساب والهوية مثل الاسم، رقم الهاتف، اسم المستخدم، ومعرّف المستخدم." : "Account and identity information such as name, phone number, username, and user ID."}</li>
               <li>{isAr ? "بيانات المدرسة والطالب وولي الأمر والسائق والمعلم اللازمة لتقديم الخدمة." : "School, student, parent, driver, and teacher information required to provide the service."}</li>
@@ -1453,7 +1447,7 @@ export default function App() {
               <li>{isAr ? "معلومات الجهاز ومعرّفات الإشعارات اللازمة لإرسال التنبيهات." : "Device information and push-notification identifiers needed to deliver alerts."}</li>
             </ul>
 
-            <h2>{isAr ? "2. كيفية استخدام المعلومات" : "2. How We Use Information"}</h2>
+            <h2 id="policy-2">{isAr ? "2. كيفية استخدام المعلومات" : "2. How We Use Information"}</h2>
             <ul>
               <li>{isAr ? "تشغيل التتبع المباشر للحافلات وإدارة الرحلات والمسارات." : "Operate live bus tracking and manage trips and routes."}</li>
               <li>{isAr ? "إرسال إشعارات الرحلات والوصول والحضور والتنبيهات الإدارية." : "Send trip, arrival, attendance, and administrative notifications."}</li>
@@ -1461,63 +1455,39 @@ export default function App() {
               <li>{isAr ? "تحسين الأمان والأداء ومعالجة الأعطال وتقديم الدعم الفني." : "Improve security and performance, troubleshoot issues, and provide support."}</li>
             </ul>
 
-            <h2>{isAr ? "3. مشاركة البيانات" : "3. Data Sharing"}</h2>
+            <h2 id="policy-3">{isAr ? "3. مشاركة البيانات" : "3. Data Sharing"}</h2>
             <p>{isAr
               ? "لا نبيع بياناتك الشخصية ولا نستخدمها للإعلانات. قد نعالج البيانات من خلال مزودي خدمات تقنيين موثوقين، مثل Supabase وGoogle Maps وFirebase وExpo، فقط لتشغيل وظائف التطبيق."
               : "We do not sell personal information or use it for advertising. Data may be processed by trusted technical providers such as Supabase, Google Maps, Firebase, and Expo solely to operate the app's features."}</p>
 
-            <h2>{isAr ? "4. الأمان والاحتفاظ بالبيانات" : "4. Security and Data Retention"}</h2>
+            <h2 id="policy-4">{isAr ? "4. الأمان والاحتفاظ بالبيانات" : "4. Security and Data Retention"}</h2>
             <p>{isAr
               ? "تُنقل البيانات عبر اتصالات مشفرة باستخدام HTTPS/TLS، ونطبق ضوابط وصول وصلاحيات مناسبة. نحتفظ بالمعلومات للمدة اللازمة لتقديم الخدمة والوفاء بالمتطلبات القانونية والتشغيلية."
               : "Data is transmitted over encrypted HTTPS/TLS connections, and appropriate access controls and permissions are applied. Information is retained only as long as necessary to provide the service and meet legal or operational requirements."}</p>
 
-            <h2>{isAr ? "5. بيانات الأطفال والطلاب" : "5. Children and Student Data"}</h2>
+            <h2 id="policy-5">{isAr ? "5. بيانات الأطفال والطلاب" : "5. Children and Student Data"}</h2>
             <p>{isAr
               ? "يُستخدم التطبيق ضمن بيئة مدرسية وتحت إدارة المدرسة. لا ننشئ حسابات للطلاب للاستخدام العام دون تفويض المدرسة أو ولي الأمر، وتُعرض بيانات الطلاب فقط للمستخدمين المصرح لهم."
               : "The app is used within a school-managed environment. We do not create public student accounts without authorization from the school or parent, and student information is visible only to authorized users."}</p>
 
-            <h2>{isAr ? "6. طلب الوصول أو التصحيح أو الحذف" : "6. Access, Correction, or Deletion Requests"}</h2>
+            <h2 id="policy-6">{isAr ? "6. طلب الوصول أو التصحيح أو الحذف" : "6. Access, Correction, or Deletion Requests"}</h2>
             <p>{isAr
               ? "يمكن للمستخدم التواصل مع إدارة المدرسة أو Q Jordan Soft لطلب تصحيح البيانات أو حذفها، مع مراعاة الالتزامات القانونية والتشغيلية للمدرسة."
               : "Users may contact their school administrator or Q Jordan Soft to request correction or deletion of data, subject to the school's legal and operational obligations."}</p>
 
-            <h2>{isAr ? "7. التواصل معنا" : "7. Contact Us"}</h2>
+            <h2 id="policy-7">{isAr ? "7. التواصل معنا" : "7. Contact Us"}</h2>
             <p>
               Q Jordan Soft<br />
-              Email: <a href="mailto:q.jordan.soft@gmail.com">q.jordan.soft@gmail.com</a><br />
-              Phone: <a href="tel:+962791171687">+962 79 117 1687</a>
+              {isAr ? "البريد الإلكتروني:" : "Email:"} <a href="mailto:q.jordan.soft@gmail.com">q.jordan.soft@gmail.com</a><br />
+              {isAr ? "رقم الهاتف:" : "Telephone:"} <a href="tel:+962791171687">+962 79 117 1687</a>
             </p>
-          </section>
-        </main>
+        </DocumentFrame>
       )}
 
       {page === "support" && (
-        <main
-          style={{
-            maxWidth: 900,
-            margin: "0 auto",
-            padding: "48px 20px 80px",
-            lineHeight: 1.8,
-          }}
-        >
-          <button className="secondary" type="button" onClick={() => navigateToPage("home")}> 
-            {content.backHome}
-          </button>
-          <section
-            style={{
-              marginTop: 24,
-              padding: "32px",
-              borderRadius: 24,
-              background: theme === "dark" ? "rgba(255,255,255,.06)" : "#ffffff",
-              boxShadow: "0 18px 60px rgba(15,23,42,.10)",
-            }}
-          >
-            <span className="badge"><MessageSquareQuote size={16} /> {content.supportCenter}</span>
-            <h1>{content.supportTitle}</h1>
-            <p>{content.supportIntro}</p>
-            <h2>{isAr ? "قنوات التواصل" : "Contact Channels"}</h2>
-            <p>Email: <a href="mailto:q.jordan.soft@gmail.com">q.jordan.soft@gmail.com</a></p>
-            <p>Phone / WhatsApp: <a href="tel:+962791171687">+962 79 117 1687</a></p>
+        <DocumentFrame ar={isAr} title={content.supportTitle} description={content.supportIntro} icon={Headphones} navigate={navigateToPage}>
+            <h2>{isAr ? "قنوات التواصل" : "Contact channels"}</h2>
+            <SupportContacts ar={isAr}/>
             <h2>{isAr ? "المعلومات المطلوبة عند طلب الدعم" : "Information to Include"}</h2>
             <ul>
               <li>{isAr ? "اسم المدرسة" : "School name"}</li>
@@ -1525,8 +1495,8 @@ export default function App() {
               <li>{isAr ? "نوع الجهاز وإصدار التطبيق" : "Device type and app version"}</li>
               <li>{isAr ? "وصف المشكلة وصورة للشاشة إن أمكن" : "Issue description and a screenshot, when possible"}</li>
             </ul>
-          </section>
-        </main>
+            <div className="qjsHelpActions"><button type="button" className="secondary" onClick={()=>navigateToPage("privacy")}>{content.privacyPolicy}</button><button type="button" className="secondary" onClick={()=>navigateToPage("help")}>{isAr?"الدعم العام للشركة":"Company support centre"}</button></div>
+        </DocumentFrame>
       )}
 
       {page === "quote" && (
@@ -1539,19 +1509,20 @@ export default function App() {
           </div>
 
           <form className="quoteForm qjsQuoteForm" onSubmit={submitQuote}>
-            <div className="qjsQuoteHeading"><MessageSquareQuote size={30}/><h2>{isAr?"أخبرنا عن مشروعك":"Tell us about your project"}</h2></div>
+            {!authConfigured && <div className="qjsPortalNotice"><ShieldCheck size={18}/>{isAr?"هذه نسخة معاينة؛ إرسال الطلبات غير مفعّل حتى اكتمال إعدادات الأمان.":"This is a preview; request submission is disabled until security configuration is completed."}</div>}
+            <div className="qjsQuoteHeading"><MessageSquareQuote size={30}/><h2>{isAr?"أخبرنا عن مشروعك":"Project requirements"}</h2></div>
             <div className="qjsQuoteFields">
               <label>{content.name}<input autoComplete="name" required placeholder={content.name} value={formData.full_name} onChange={e=>setFormData({...formData,full_name:e.target.value})}/></label>
               <label>{content.email}<input type="email" autoComplete="email" required placeholder={content.email} value={formData.email} onChange={e=>setFormData({...formData,email:e.target.value})}/></label>
               <label>{content.phone}<input type="tel" autoComplete="tel" required placeholder={content.phone} value={formData.phone} onChange={e=>setFormData({...formData,phone:e.target.value})}/></label>
               <label>{isAr?"نوع المشروع":"Project type"}<select value={formData.project_type} onChange={e=>setFormData({...formData,project_type:e.target.value})}>
-                { [["Website","موقع إلكتروني"],["Mobile App","تطبيق موبايل"],["Dashboard","لوحة تحكم"],["Full System","نظام متكامل"]].map(([en,ar])=><option key={en} value={en}>{isAr?ar:en}</option>)}
+                { [["Website","موقع إلكتروني"],["Mobile App","تطبيق الهواتف الذكية"],["Dashboard","لوحة تحكم"],["Full System","نظام متكامل"]].map(([en,ar])=><option key={en} value={en}>{isAr?ar:en}</option>)}
               </select></label>
               <label className="qjsQuoteWide">{content.idea}<textarea placeholder={content.idea} rows="5" value={formData.message} onChange={e=>setFormData({...formData,message:e.target.value})}/></label>
             </div>
             <div className="qjsQuoteTrust"><ShieldCheck size={20}/><div><strong>{isAr?"طلب مخصص لمشروعك":"A tailored project inquiry"}</strong><small>{isAr?"راجع التفاصيل وأضف احتياجاتك قبل الإرسال.":"Review the details and add your requirements before submitting."}</small></div></div>
             <p className="qjsQuoteNote"><Info size={16}/>{isAr?"إرسال الطلب لا يعني الموافقة على أي تكلفة.":"Submitting an inquiry does not constitute acceptance of any charges."}</p>
-            <button type="submit" disabled={loading}>{loading?(isAr?"جاري الإرسال...":"Sending..."):<><Send size={16}/> {content.submit}</>}</button>
+            <button type="submit" disabled={loading || !authConfigured}>{loading?(isAr?"جاري الإرسال...":"Sending..."):<><Send size={16}/> {content.submit}</>}</button>
           </form>
         </section>
       )}
@@ -1563,11 +1534,13 @@ export default function App() {
               <form className="quoteForm qjsAdminLogin" onSubmit={loginAdmin}>
                 <div className="qjsLoginArt" aria-hidden="true"><div className="qjsLoginOrbit"/><div className="qjsLoginShield qjsLoginBrand"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div></div>
                 <h1>{content.adminLogin}</h1>
+                {!authConfigured && <div className="qjsAdminActivation">{isAr?"يتطلب تسجيل الدخول تهيئة المصادقة الإدارية الآمنة قبل التفعيل.":"Administrator sign-in requires secure authentication configuration before activation."}</div>}
+                {adminNotice && <div className="qjsAdminActivation" role="alert">{adminNotice}</div>}
                 {content.adminText && <p>{content.adminText}</p>}
                 <label>{content.email}<input type="email" autoComplete="username" required placeholder={content.email} value={adminLogin.email} onChange={e=>setAdminLogin({...adminLogin,email:e.target.value})}/></label>
                 <label>{content.password}<input type={showAdminPassword?"text":"password"} autoComplete="current-password" required placeholder={content.password} value={adminLogin.password} onChange={e=>setAdminLogin({...adminLogin,password:e.target.value})}/></label>
                 <label className="qjsShowPassword"><input type="checkbox" checked={showAdminPassword} onChange={e=>setShowAdminPassword(e.target.checked)}/>{isAr?"إظهار كلمة المرور":"Show password"}</label>
-                <button type="submit" disabled={loading}>{loading?(isAr?"جاري الدخول...":"Logging in..."):<><Shield size={17}/> {content.adminLogin}</>}</button>
+                <button type="submit" disabled={loading || !authConfigured}>{loading?(isAr?"جاري الدخول...":"Logging in..."):<><Shield size={17}/> {content.adminLogin}</>}</button>
               </form>
             </>
           ) : (
@@ -1580,10 +1553,10 @@ export default function App() {
                 </div>
                 <button
                   className="secondary"
-                  onClick={() => {
+                  onClick={async () => {
+                    await supabase.auth.signOut();
                     setAdmin(null);
                     setQuotes([]);
-                    localStorage.removeItem("qjs_admin");
                   }}
                 >
                   {content.logout}
@@ -1813,13 +1786,13 @@ export default function App() {
               </div>
 
               <div className="quotesSection" id="qjs-admin-quotes" hidden={adminSection!=="qjs-admin-quotes"}>
-                <div className="qjsInquiryHeading"><div><h2>{content.quoteRequests}</h2><p>{isAr?"متابعة العملاء وتصدير نتائج البحث":"Track customers and export filtered results"}</p></div><button type="button" className="secondary" disabled={!filteredQuotes.length} onClick={exportInquiries}><Download size={18}/> {isAr?"تصدير CSV":"Export CSV"} ({filteredQuotes.length})</button></div>
+                <div className="qjsInquiryHeading"><div><h2>{content.quoteRequests}</h2><p>{isAr?"متابعة طلبات العملاء وتصدير نتائج البحث":"Track customers and export filtered results"}</p></div><button type="button" className="secondary" disabled={!filteredQuotes.length} onClick={exportInquiries}><Download size={18}/> {isAr?"تصدير CSV":"Export CSV"} ({filteredQuotes.length})</button></div>
                 <div className="qjsQuoteSummary">
                   {["new","contacted","approved","rejected"].map((status,index)=><button type="button" key={status} aria-pressed={quoteStatusFilter===status} onClick={()=>setQuoteStatusFilter(v=>v===status?"":status)}><strong>{quotes.filter(q=>(q.status||"new")===status).length}</strong><span>{[content.statusNew,content.statusContacted,content.statusApproved,content.statusRejected][index]}</span></button>)}
                 </div>
                 <div className="qjsPortfolioTools">
                   <input type="search" aria-label={isAr?"بحث الطلبات":"Search inquiries"} placeholder={isAr?"بحث بالاسم أو الهاتف أو البريد...":"Search name, phone or email..."} value={quoteSearch} onChange={e=>setQuoteSearch(e.target.value)}/>
-                  <button type="button" className="secondary" onClick={()=>{setQuoteSearch("");setQuoteStatusFilter("");}}>{isAr?"عرض الكل":"Show all"}</button>
+                  <button type="button" className="secondary" onClick={()=>{setQuoteSearch("");setQuoteStatusFilter("");}}>{isAr?"عرض جميع النتائج":"Show all"}</button>
                   <span role="status">{filteredQuotes.length} / {quotes.length}</span>
                 </div>
                 {filteredQuotes.length === 0 ? (
@@ -1946,7 +1919,7 @@ export default function App() {
                 {getList(selectedProject, "features").length > 0 ? (
                   getList(selectedProject, "features").map((feature, index) => <li key={index}>✓ {feature}</li>)
                 ) : (
-                  <li>{isAr ? "سيتم نشر تفاصيل المميزات لاحقاً" : "Feature details are not published yet"}</li>
+                  <li>{isAr ? "سيتم نشر تفاصيل الخصائص لاحقاً" : "Feature details are not published yet"}</li>
                 )}
               </ul>
             </div>
