@@ -2674,7 +2674,7 @@ nav.mainNav .themeBtn {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1160px) {
   .site {
     padding-top: 82px !important;
   }
@@ -2983,32 +2983,336 @@ nav.mainNav .themeBtn {
 
 .qjsEditor{border-radius:22px;padding:clamp(16px,3vw,32px);border:1px solid #b59a6455;box-shadow:0 14px 38px #101e3114;margin-block:24px}.qjsEditorHeader{display:flex;align-items:center;gap:16px;padding-bottom:20px;margin-bottom:20px;border-bottom:1px solid #b59a6444}.qjsEditorHeader h2{margin:4px 0 0}.qjsEditorHeader span{font-size:11px;letter-spacing:.08em;color:#b68a3e;font-weight:700}.qjsEditorClose{margin-inline-start:auto;flex:none;display:grid;place-items:center;min-width:42px;min-height:42px}.qjsEditor .quoteForm{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;align-items:start}.qjsEditorField{display:flex;flex-direction:column;gap:8px;min-width:0;font-size:13px;font-weight:600}.qjsEditorField input,.qjsEditorField textarea{width:100%;box-sizing:border-box;font:inherit;font-weight:400}.qjsEditor .quoteForm>button,.qjsEditor .quoteForm>input[type=file],.qjsEditor .quoteForm>select,.qjsEditor .quoteForm>textarea{grid-column:1/-1}.qjsEditor .quoteForm>button{min-height:48px}.qjsEditor .quoteForm :is(input,textarea,select):focus-visible{outline:2px solid #b68a3e;outline-offset:2px}.qjsEditor textarea{resize:vertical;min-height:100px}@media(max-width:650px){.qjsEditor .quoteForm{grid-template-columns:1fr}.qjsEditorHeader{gap:10px}.qjsEditorHeader .qjsContentSymbol{width:46px;height:46px}}
 
-/* Premium dimensional brand watermark — decorative, never intercepts interaction. */
-.qjsWatermark{position:fixed;inset-inline-end:clamp(12px,3vw,48px);bottom:clamp(16px,4vh,44px);z-index:1;display:flex;flex-direction:column;align-items:center;gap:10px;pointer-events:none;user-select:none;opacity:.14;perspective:700px;width:clamp(90px,12vw,165px)}.qjsWatermarkMedallion{width:80%;aspect-ratio:1;display:grid;place-items:center;border-radius:25%;background:linear-gradient(145deg,#f9e4ac,#ad7930 48%,#e5bf76 65%,#77501c);border:1px solid #f4d58d;box-shadow:1px 2px #9d722e,2px 4px #866025,3px 6px #684719,4px 8px #503914,8px 16px 24px #0005,inset 0 2px 3px #fff9;transform:rotateX(12deg) rotateY(-18deg) rotateZ(-7deg);padding:12%;box-sizing:border-box}.qjsWatermarkMedallion img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(2px 3px 1px #0006)}.qjsWatermark span{font-size:clamp(8px,1vw,12px);font-weight:800;letter-spacing:.13em;white-space:nowrap;color:#805a24;text-shadow:0 1px #f5d9a0}.theme-dark .qjsWatermark{opacity:.19}.theme-dark .qjsWatermark span{color:#e8c57e;text-shadow:0 1px #2b1b09}.rtl .qjsWatermarkMedallion{transform:rotateX(12deg) rotateY(18deg) rotateZ(7deg)}@media(max-width:600px){.qjsWatermark{width:76px;opacity:.09;bottom:18px}.theme-dark .qjsWatermark{opacity:.12}}@media print{.qjsWatermark{display:none}}
-
 /* Interactive depth without moving the readable content or hit targets. */
 .site{--qjs-mx:0;--qjs-my:0;--qjs-light-x:50%;--qjs-light-y:50%}
-.site>.premiumNavbar{position:sticky;top:0;z-index:100;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
-.site .qjsWatermarkMedallion{transform:perspective(700px) rotateX(calc(12deg - var(--qjs-my)*18deg)) rotateY(calc(-18deg + var(--qjs-mx)*24deg)) rotateZ(-7deg);transition:transform .22s ease-out;will-change:transform}
-.site.rtl .qjsWatermarkMedallion{transform:perspective(700px) rotateX(calc(12deg - var(--qjs-my)*18deg)) rotateY(calc(18deg + var(--qjs-mx)*24deg)) rotateZ(7deg)}
 .qjsShowcase{isolation:isolate;position:relative}
 .qjsShowcase::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit;background:radial-gradient(ellipse at var(--qjs-light-x) var(--qjs-light-y),#e8bd6a30,transparent 58%);z-index:2}
 .qjsShowcase .qjsContentSymbol,.qjsContentSymbol,.logoImageBox img{transform:perspective(650px) rotateX(calc(var(--qjs-my)*-9deg)) rotateY(calc(var(--qjs-mx)*12deg));transition:transform .25s ease-out}
 .qjsContentGrid .quoteCard{transition:box-shadow .25s,border-color .25s}.qjsContentGrid .quoteCard:hover{box-shadow:0 12px 30px #b68a3e25;border-color:#b68a3e88}
-@media(prefers-reduced-motion:reduce),(hover:none){.site .qjsWatermarkMedallion,.site.rtl .qjsWatermarkMedallion,.site .qjsContentSymbol,.site .logoImageBox img{transform:none;transition:none;will-change:auto}.qjsShowcase::after{display:none}}
+@media(prefers-reduced-motion:reduce),(hover:none){.site .qjsContentSymbol,.site .logoImageBox img{transform:none;transition:none;will-change:auto}.qjsShowcase::after{display:none}}
 
 .qjsDepthScene{position:absolute;inset:7%;pointer-events:none;perspective:900px;transform:translate(calc(var(--qjs-mx)*-12px),calc(var(--qjs-my)*-9px));transition:transform .24s ease-out;z-index:0}.qjsDepthRing{position:absolute;inset:10% 0;border:1px solid #d8b36a55;border-radius:50%;transform:rotateX(55deg) rotateZ(-22deg);box-shadow:0 0 25px #d8b36a15,inset 0 0 25px #d8b36a15}.qjsDepthRingTwo{inset:3% 12%;transform:rotateX(48deg) rotateZ(32deg);border-style:dashed}.qjsDepthNode{position:absolute;width:44px;height:44px;display:grid;place-items:center;border-radius:13px;color:#edc77c;background:linear-gradient(145deg,#344e6a,#101e30);border:1px solid #d8b36a77;box-shadow:0 5px #77572d,0 12px 24px #0004;transform:perspective(500px) rotateX(calc(var(--qjs-my)*-15deg)) rotateY(calc(var(--qjs-mx)*20deg));transition:transform .2s}.qjsDepthNodeOne{top:5%;left:8%}.qjsDepthNodeTwo{bottom:8%;left:12%}.qjsDepthNodeThree{top:14%;right:4%}.qjsShowcase .qjsDevice,.qjsShowcase .qjsPhone,.qjsShowcase .qjsFloat,.qjsShowcase .qjsVoice{z-index:3}.qjsServiceCube{transition:transform .25s ease-out}.qjsServiceCard:hover .qjsServiceCube{transform:perspective(600px) rotateX(calc(12deg - var(--qjs-my)*16deg)) rotateY(calc(-12deg + var(--qjs-mx)*20deg)) translateY(-5px)}.qjsPremiumFooter{border-top:1px solid #d4af3766}.qjsFooterEmblem{width:64px;height:64px;padding:8px;box-sizing:border-box;border-radius:18px;background:linear-gradient(145deg,#e7c17b,#93652d);box-shadow:0 5px #795322,0 10px 22px #0003;margin-bottom:18px}.qjsFooterEmblem img{width:100%;height:100%;object-fit:contain}@media(max-width:600px){.qjsDepthNode{width:30px;height:30px}.qjsDepthNode svg{width:16px}.qjsDepthNodeTwo{display:none}}@media(prefers-reduced-motion:reduce),(hover:none){.qjsDepthScene,.qjsDepthNode,.qjsServiceCard:hover .qjsServiceCube{transform:none;transition:none}}
 
-/* Shared viewport branding: non-interactive and independent of route content. */
 .site{isolation:isolate}
-.qjsBrandBackdrop{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden;user-select:none}
-.qjsBrandHalo{position:absolute;inset:0;background:radial-gradient(ellipse at var(--qjs-light-x,50%) var(--qjs-light-y,50%),#bd94451a,transparent 55%)}
-.qjsBrandGhost{position:absolute;inset-inline-end:8%;top:30%;width:clamp(180px,32vw,440px);display:flex;flex-direction:column;align-items:center;gap:18px;opacity:.045;transform:perspective(1000px) translate(calc(var(--qjs-mx,0)*18px),calc(var(--qjs-my,0)*12px)) rotateX(calc(var(--qjs-my,0)*-12deg)) rotateY(calc(var(--qjs-mx,0)*16deg));transition:transform .3s ease-out}
-.qjsBrandGhost img{width:85%;height:auto;object-fit:contain;filter:drop-shadow(4px 6px 1px #a67c32)}
-.qjsBrandGhost span{font-weight:900;font-size:clamp(12px,2.1vw,28px);letter-spacing:.16em;color:#9c732f;white-space:nowrap}
-.theme-dark .qjsBrandGhost{opacity:.075}.theme-dark .qjsBrandGhost span{color:#e9c47e}
-.site>.qjsWatermark{z-index:10;bottom:clamp(18px,4vh,42px);opacity:.23}.site.theme-dark>.qjsWatermark{opacity:.28}
-.site>.qjsWatermark .qjsWatermarkMedallion{background:linear-gradient(135deg,#f9e4ac,#b3833e 38%,#e9c57d 62%,#795222);border-radius:23%}
-@media(max-width:600px){.qjsBrandGhost{width:180px;inset-inline-end:3%;opacity:.035}.site>.qjsWatermark{width:70px;opacity:.13}.site.theme-dark>.qjsWatermark{opacity:.17}}
-@media(prefers-reduced-motion:reduce),(hover:none){.qjsBrandGhost{transform:none;transition:none}.qjsBrandHalo{display:none}}
-@media print{.qjsBrandBackdrop,.site>.qjsWatermark{display:none!important}}
+
+/* Q JORDAN SOFT — Signature system: gold, midnight navy and warm ivory.
+   Fixed decorative layers stay behind interactive content on every page. */
+.site {
+  --qjs-metal: #c59a54;
+  --qjs-metal-light: #f4d9a1;
+  --qjs-metal-deep: #845b2c;
+  --qjs-ink: #101e31;
+  --qjs-surface-border: #bd944538;
+  --qjs-surface-shadow: 0 16px 46px #17283b12, 0 2px 5px #17283b06;
+  --qjs-accent-text: #805519;
+  color-scheme: light;
+}
+.site.theme-light {
+  background: radial-gradient(ellipse at 90% 0%, #e4d8bf70, transparent 45%),
+              linear-gradient(160deg, #f9f6ef 0%, #fffdf8 45%, #f4f1ea 100%);
+}
+.site.theme-dark {
+  --qjs-surface-border: #d8b47235;
+  --qjs-surface-shadow: 0 18px 50px #0004;
+  --qjs-accent-text: #e9c581;
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 12% 0%, #233b5660, transparent 45%),
+              linear-gradient(150deg, #07121f, #101d2d 55%, #08131f);
+}
+.qjsSignatureBackdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  user-select: none;
+  overflow: hidden;
+}
+.qjsSignatureGrid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(#947b4f10 1px, transparent 1px),
+                    linear-gradient(90deg, #947b4f10 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: radial-gradient(ellipse at 80% 32%, #000 0%, transparent 75%);
+}
+.qjsSignatureAura {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--qjs-light-x) var(--qjs-light-y), #c8994020, transparent 52%);
+}
+.theme-dark .qjsSignatureAura {
+  background: radial-gradient(ellipse at var(--qjs-light-x) var(--qjs-light-y), #d5b37516, transparent 52%);
+}
+.qjsSignatureGhost {
+  position: absolute;
+  inset-inline-end: -3%;
+  top: 15%;
+  width: clamp(260px, 40vw, 610px);
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  opacity: .13;
+  transform: perspective(1100px) translate3d(calc(var(--qjs-mx) * 22px), calc(var(--qjs-my) * 16px), 0)
+    rotateX(calc(var(--qjs-my) * -12deg)) rotateY(calc(var(--qjs-mx) * 16deg));
+  transition: transform .24s ease-out;
+}
+.qjsSignatureGhost img {
+  width: 86%;
+  height: auto;
+  filter: grayscale(1) sepia(.7);
+  mask-image: radial-gradient(ellipse, #000 32%, #000b 56%, transparent 72%);
+}
+.theme-dark .qjsSignatureGhost { opacity: .21; }
+.theme-dark .qjsSignatureGhost img { filter: saturate(.7); }
+.qjsSignatureOrbit {
+  position: absolute;
+  inset: 7%;
+  border: 1px solid #c59a54;
+  border-radius: 50%;
+  transform: rotateX(48deg) rotateZ(-25deg);
+  box-shadow: 0 0 18px #c59a5440;
+}
+.qjsSignatureOrbitInner {
+  inset: 1% 12%;
+  border-style: dashed;
+  transform: rotateX(35deg) rotateZ(35deg);
+}
+.qjsSignatureMark {
+  position: fixed;
+  z-index: 0;
+  inset-inline-end: max(20px, env(safe-area-inset-right));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  width: clamp(78px, 8.5vw, 118px);
+  aspect-ratio: 1;
+  perspective: 650px;
+  pointer-events: none;
+  user-select: none;
+  opacity: .42;
+}
+.site.rtl .qjsSignatureMark { inset-inline-end: max(20px, env(safe-area-inset-left)); }
+.site.theme-dark .qjsSignatureMark { opacity: .52; }
+.qjsSignatureMedallion {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 6%;
+  border-radius: 25%;
+  border: 1px solid #f4daa5;
+  background: conic-gradient(from 140deg, #7c5527, #d4ab69, #ffe6ad, #a77839, #e3bd7d, #7c5527);
+  box-shadow: 0 3px 0 #906530, 0 6px 0 #60431f, 0 12px 25px #0b152b38,
+    inset 0 1px 3px #fff9;
+  transform: rotateX(calc(10deg - var(--qjs-my) * 19deg)) rotateY(calc(-14deg + var(--qjs-mx) * 26deg)) rotateZ(-5deg);
+  transition: transform .2s ease-out;
+}
+.site.rtl .qjsSignatureMedallion {
+  transform: rotateX(calc(10deg - var(--qjs-my) * 19deg)) rotateY(calc(14deg + var(--qjs-mx) * 26deg)) rotateZ(5deg);
+}
+.qjsSignatureFace {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  height: 100%;
+  border-radius: 20%;
+  background: #081321;
+  border: 1px solid #172a40;
+}
+.qjsSignatureFace img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.qjsSignatureFace::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse at var(--qjs-light-x) var(--qjs-light-y), #fff5d54d, transparent 65%);
+  pointer-events: none;
+}
+.site:not([data-page="home"]) .qjsSignatureMark { opacity: .17; }
+.site.theme-dark:not([data-page="home"]) .qjsSignatureMark { opacity: .22; }
+.site:not([data-page="home"]) .qjsSignatureGhost { opacity: .07; }
+.site.theme-dark:not([data-page="home"]) .qjsSignatureGhost { opacity: .11; }
+/* Real content and modal controls always sit above the decorative branding. */
+.site > :is(section, main, footer) { position: relative; z-index: 1; }
+.site > .premiumNavbar { position: fixed !important; }
+.site > .premiumNavbar {
+  background: linear-gradient(115deg, #101f32f7, #08121ff7 75%) !important;
+  border-bottom: 1px solid #c59a5455 !important;
+  box-shadow: 0 10px 36px #08132138 !important;
+}
+.site > .premiumNavbar::after {
+  background: linear-gradient(90deg, transparent, #d4b07885, transparent) !important;
+}
+.qjsScrollProgress {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: -1px;
+  height: 2px;
+  background: linear-gradient(90deg, #a87934, #f7dfae, #c7984e);
+  transform: scaleX(0);
+  transform-origin: left center;
+  pointer-events: none;
+}
+.rtl .qjsScrollProgress { transform-origin: right center; }
+.site .premiumNavbar .logoImageBox {
+  border: 1px solid #d7b57799 !important;
+  box-shadow: 0 3px 0 #795221, 0 8px 20px #0005 !important;
+}
+.site .mainNav .activeNav,
+.site .mainNav .activeNav svg { color: #f3d39a !important; }
+.site .mainNav .activeNav::after {
+  background: linear-gradient(90deg, #aa7d37, #f6dea8) !important;
+  box-shadow: 0 0 12px #e8b96255 !important;
+}
+.site .premiumNavbar .brand p { color: #e3bf82 !important; }
+.site .hero {
+  min-height: clamp(530px, 76vh, 720px);
+  padding-block: clamp(42px, 7vw, 90px);
+  background: transparent;
+}
+.site .hero::before { opacity: .18; }
+.site .hero h1 span {
+  background: linear-gradient(120deg, #805519, #b98439 55%, #966526);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+}
+.site.theme-dark .hero h1 span {
+  background-image: linear-gradient(120deg, #f6dfa9, #c49a53 60%, #f3d89e);
+}
+.site .hero h1 { line-height: 1.13; }
+.site .hero p { font-size: clamp(15px, 1.35vw, 19px) !important; }
+.site .formSection { background: transparent; }
+.site .primary,
+.site .quoteForm > button[type="submit"],
+.site .projectCard > button,
+.site .packageCard > button {
+  background: linear-gradient(135deg, #f0d59c, #d4aa62 60%, #ba8845);
+  border: 1px solid #c89e5b;
+  color: #172336;
+  box-shadow: 0 8px 22px #a67a3033, inset 0 1px 0 #fff8;
+  font-weight: 800;
+}
+.site .primary:hover,
+.site .quoteForm > button[type="submit"]:hover,
+.site .projectCard > button:hover,
+.site .packageCard > button:hover {
+  background: linear-gradient(135deg, #fae2ad, #e3bb76 58%, #c79651);
+  color: #101e31;
+}
+.site :is(.card, .projectCard, .packageCard, .qjsQuoteForm, .qjsAdminLogin) {
+  border-color: var(--qjs-surface-border);
+  box-shadow: var(--qjs-surface-shadow);
+}
+.site .section { padding-block: clamp(42px, 5.6vw, 82px); }
+.site .qjsShowcase { border: 1px solid #d6ab6a55; box-shadow: 0 24px 65px #08132138, inset 0 1px #ffffff16; }
+.site .qjsServiceArt, .site .qjsProductArt, .site .qjsLoginArt { border: 1px solid #d6ab6a38; }
+.site .formSection h1 { line-height: 1.2 !important; }
+.site .formSection p:not(.qjsQuoteNote) { font-size: clamp(14px, 1.15vw, 17px) !important; }
+.site .qjsPremiumFooter { border-top: 1px solid #b89152; padding-block: clamp(42px, 6vw, 76px) 28px; }
+.qjsFooterIdentity { position: relative; }
+.qjsFooterEmblem { width: 74px; height: 74px; padding: 3px; margin-bottom: 16px; border: 1px solid #f3d49a; }
+.qjsFooterEmblem img { display: block; border-radius: 14px; }
+.qjsLoginBrand { padding: 4px; width: 112px; height: 112px; background: linear-gradient(140deg, #f6dea8, #936228); }
+.qjsLoginBrand img { display: block; width: 100%; height: 100%; border-radius: 21px; object-fit: contain; }
+.site :is(button, a, input, select, textarea):focus-visible { outline: 2px solid #b88a3e; outline-offset: 3px; }
+@media (max-width: 1160px) {
+  .site .mainNav {
+    max-height: calc(100dvh - 112px);
+    overflow-y: auto !important;
+    overscroll-behavior: contain;
+  }
+}
+@media (max-width: 1160px) {
+  .site.rtl .mainNav button, .site.rtl nav.mainNav button { justify-content: flex-start !important; }
+}
+@media (max-width: 600px) {
+  .qjsSignatureGhost { width: 240px; inset-inline-end: -60px; top: 22%; }
+  .qjsSignatureMark, .site.rtl .qjsSignatureMark {
+    width: 66px;
+    inset-inline-end: max(12px, env(safe-area-inset-right));
+    bottom: max(16px, env(safe-area-inset-bottom));
+    opacity: .25;
+  }
+  .site.rtl .qjsSignatureMark { inset-inline-end: max(12px, env(safe-area-inset-left)); }
+  .site.theme-dark .qjsSignatureMark { opacity: .33; }
+  .site .hero { min-height: auto; padding-block: 34px 40px; }
+  .site .formSection { padding-block: 32px; }
+  .site .qjsPremiumFooter { padding-inline: 20px; }
+}
+@media (prefers-reduced-motion: reduce), (hover: none), (pointer: coarse) {
+  .qjsSignatureGhost, .qjsSignatureMedallion, .site.rtl .qjsSignatureMedallion {
+    transform: none;
+    transition: none;
+  }
+  .qjsSignatureAura, .qjsSignatureFace::after { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .site *, .site *::before, .site *::after { scroll-behavior: auto !important; }
+  .site .qjsLoginBrand { animation: none; }
+}
+@media print {
+  .qjsSignatureBackdrop, .qjsSignatureMark, .qjsScrollProgress { display: none !important; }
+}
+
+/* A filtered ancestor becomes a containing block for position:fixed.
+   Keep the viewport header, watermark and overlays anchored while scrolling. */
+#root {
+  backdrop-filter: none !important;
+}
+
+/* Shared page rhythm and clear form hierarchy. */
+.site .badge {
+  color: var(--qjs-accent-text);
+  background: #fffdf7c9;
+  border: 1px solid var(--qjs-surface-border);
+  box-shadow: 0 5px 18px #a9803010;
+}
+.site.theme-dark .badge {
+  color: #edc987;
+  background: #152234;
+}
+.site .compactTitle > span { color: var(--qjs-accent-text); }
+.site.theme-dark .secondary {
+  background: #172438;
+  color: #eef3fa;
+  border-color: #c59a5450;
+  box-shadow: none;
+}
+.site .qjsQuotePage { align-items: start !important; padding-block: clamp(36px, 6vw, 82px); }
+.site .qjsQuoteIntro { padding-top: 12px; min-width: 0; }
+.site .qjsQuoteIntro h1 {
+  font-size: clamp(30px, 3.5vw, 50px) !important;
+  margin: 24px 0 14px;
+}
+.site .qjsQuoteIntro p { line-height: 1.85 !important; max-width: 550px; }
+.site .qjsAdminSignIn {
+  display: grid;
+  grid-template-columns: minmax(0, 480px);
+  justify-content: center;
+  align-content: start;
+  padding-block: clamp(32px, 5vw, 64px);
+}
+.site .qjsAdminLogin h1 {
+  text-align: center;
+  margin: 8px 0 16px;
+  font-size: clamp(25px, 2.5vw, 34px) !important;
+}
+.site .qjsAdminWorkspace .qjsAdminNav { top: 92px; }
+@media (max-width: 1160px) {
+  .site .mainNav { background: #101d2f !important; }
+  .site.rtl .mainNav, .site.rtl .mainNav button { direction: rtl; text-align: start; }
+  .site.rtl .mainNav button, .site.rtl nav.mainNav button { justify-content: flex-start !important; }
+  .site .mainNav .activeNav { background: #d4ad6422 !important; border-color: #d4ad6455 !important; }
+  .site .qjsAdminWorkspace .qjsAdminNav { top: 82px; }
+}
+@media (max-width: 600px) {
+  .site .qjsSignatureGhost { opacity: .065; }
+  .site.theme-dark .qjsSignatureGhost { opacity: .10; }
+  .site .qjsQuoteIntro h1 { font-size: 29px !important; }
+  .site .qjsQuoteIntro p { font-size: 15px !important; }
+  .site .qjsAdminSignIn { padding-inline: 16px; }
+}

@@ -42,6 +42,8 @@ import {
 import { supabase } from "./supabaseClient";
 import "./App.css";
 
+const BRAND_LOGO = `${import.meta.env.BASE_URL}logo.png`;
+
 export default function App() {
   const getPageFromPath = () => {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
@@ -55,8 +57,10 @@ export default function App() {
     const root = document.querySelector(".site");
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const pointer = window.matchMedia("(hover: hover) and (pointer: fine)");
+    const progress = root?.querySelector(".qjsScrollProgress");
     if (!root) return;
     let frame = 0;
+    let scrollFrame = 0;
     let x = 0, y = 0;
     const render = () => {
       frame = 0;
@@ -73,15 +77,36 @@ export default function App() {
       schedule();
     };
     const reset = () => { x = 0; y = 0; schedule(); };
+    const updateProgress = () => {
+      scrollFrame = 0;
+      const doc = document.scrollingElement || document.documentElement;
+      const range = doc.scrollHeight - doc.clientHeight;
+      const fraction = range > 0 ? Math.max(0, Math.min(1, doc.scrollTop / range)) : 0;
+      if (progress) progress.style.transform = `scaleX(${fraction})`;
+    };
+    const scheduleProgress = () => {
+      if (!scrollFrame) scrollFrame = requestAnimationFrame(updateProgress);
+    };
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(scheduleProgress) : null;
+    observer?.observe(root);
+    window.addEventListener("scroll", scheduleProgress, { passive: true });
+    window.addEventListener("resize", scheduleProgress, { passive: true });
+    scheduleProgress();
     window.addEventListener("pointermove", move, { passive: true });
     document.documentElement.addEventListener("pointerleave", reset);
     window.addEventListener("blur", reset);
     motion.addEventListener("change", reset);
+    pointer.addEventListener("change", reset);
     return () => {
       window.removeEventListener("pointermove", move);
       document.documentElement.removeEventListener("pointerleave", reset);
       window.removeEventListener("blur", reset);
       motion.removeEventListener("change", reset);
+      pointer.removeEventListener("change", reset);
+      window.removeEventListener("scroll", scheduleProgress);
+      window.removeEventListener("resize", scheduleProgress);
+      observer?.disconnect();
+      if (scrollFrame) cancelAnimationFrame(scrollFrame);
       if (frame) cancelAnimationFrame(frame);
     };
   }, []);
@@ -1141,13 +1166,25 @@ export default function App() {
   };
 
   return (
-    <div className={`site ${isAr ? "rtl" : "ltr"} theme-${theme}`} dir={isAr ? "rtl" : "ltr"}>
-      <div className="qjsBrandBackdrop" aria-hidden="true"><div className="qjsBrandHalo"/><div className="qjsBrandGhost"><img src="/logo.png" alt=""/><span>Q JORDAN SOFT</span></div></div>
-      <div className="qjsWatermark" aria-hidden="true"><div className="qjsWatermarkMedallion"><img src="/logo.png" alt="" /></div><span>Q JORDAN SOFT</span></div>
+    <div className={`site ${isAr ? "rtl" : "ltr"} theme-${theme}`} dir={isAr ? "rtl" : "ltr"} data-page={page}>
+      <div className="qjsSignatureBackdrop" aria-hidden="true">
+        <div className="qjsSignatureGrid" />
+        <div className="qjsSignatureAura" />
+        <div className="qjsSignatureGhost">
+          <div className="qjsSignatureOrbit" />
+          <div className="qjsSignatureOrbit qjsSignatureOrbitInner" />
+          <img src={BRAND_LOGO} alt="" width="512" height="512" />
+        </div>
+      </div>
+      <div className="qjsSignatureMark" aria-hidden="true">
+        <div className="qjsSignatureMedallion">
+          <div className="qjsSignatureFace"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div>
+        </div>
+      </div>
       <header className="navbar premiumNavbar">
         <div className="brand" onClick={() => navigateToPage("home")}>
           <div className="logo logoImageBox">
-            <img src="/logo.png" alt="Q Jordan Soft Logo" />
+            <img src={BRAND_LOGO} alt="Q Jordan Soft Logo" width="512" height="512" />
           </div>
           <div>
             <h2>Q JORDAN SOFT</h2>
@@ -1158,7 +1195,7 @@ export default function App() {
         <button
           className="mobileMenuBtn"
           type="button"
-          aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
+          aria-label={mobileMenuOpen ? (isAr ? "إغلاق القائمة" : "Close menu") : (isAr ? "فتح القائمة" : "Open menu")}
           aria-expanded={mobileMenuOpen}
           onClick={() => setMobileMenuOpen((open) => !open)}
         >
@@ -1188,6 +1225,7 @@ export default function App() {
             {theme === "dark" ? content.lightMode : content.darkMode}
           </button>
         </nav>
+        <div className="qjsScrollProgress" aria-hidden="true" />
       </header>
 
       {page === "home" && (
@@ -1248,7 +1286,7 @@ export default function App() {
                 const Icon = typeof item.icon === "function" || (item.icon && typeof item.icon === "object" && item.icon.$typeof) ? item.icon : [Code2, MonitorSmartphone, LayoutDashboard][index % 3];
                 return (
                   <article className="card qjsServiceCard" key={item.id || getText(item, "title")}>
-                    <div className="qjsServiceArt" aria-hidden="true"><div className="qjsServiceOrbit"/><div className="qjsServiceCube"><Icon size={42}/></div><span>0{index+1}</span></div>
+                    <div className="qjsServiceArt" aria-hidden="true"><div className="qjsServiceOrbit"/><div className="qjsServiceCube"><Icon size={42}/></div></div>
                     <h3>{getText(item, "title")}</h3>
                     <p>{getText(item, "description")}</p>
                     <button type="button" className="secondary qjsServiceAction" onClick={()=>requestRelatedQuote(item,"service")}>{isAr?"اطلب الخدمة":"Request this service"}</button>
@@ -1353,8 +1391,9 @@ export default function App() {
             </div>
             <button type="button" className="primary" onClick={()=>navigateToPage("quote")}>{isAr?"ابدأ مشروعك":"Start your project"}</button>
           </section>
-          <footer id="contact" className="footer">
-            <div>
+          <footer id="contact" className="footer qjsPremiumFooter">
+            <div className="qjsFooterIdentity">
+              <div className="qjsFooterEmblem" aria-hidden="true"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div>
               <h2>Q JORDAN SOFT</h2>
               <p>{content.studio}</p>
               {(footer?.address_en || footer?.address_ar) && (
@@ -1491,13 +1530,12 @@ export default function App() {
       )}
 
       {page === "quote" && (
-        <section className="formSection">
-          <div>
-            <span className="badge">
-              <MessageSquareQuote size={16} /> {content.quotePageBadge}
-            </span>
-            <h1>{content.quotePageTitle}</h1>
-            <p>{content.quotePageText}</p>
+        <section className="formSection qjsQuotePage">
+          <div className="qjsQuoteIntro">
+            <div className="qjsContentSymbol" aria-hidden="true"><MessageSquareQuote size={32} /></div>
+            <h1>{content.quotePageBadge}</h1>
+            <p>{content.quotePageTitle}</p>
+            {content.quotePageText && <p>{content.quotePageText}</p>}
           </div>
 
           <form className="quoteForm qjsQuoteForm" onSubmit={submitQuote}>
@@ -1522,15 +1560,10 @@ export default function App() {
         <section className={`formSection ${admin ? "qjsAdminWorkspace" : "qjsAdminSignIn"}`}>
           {!admin ? (
             <>
-              <div>
-                <span className="badge">{content.adminTitle}</span>
-                <h1>{content.adminLogin}</h1>
-                <p>{content.adminText}</p>
-              </div>
-
               <form className="quoteForm qjsAdminLogin" onSubmit={loginAdmin}>
-                <div className="qjsLoginArt" aria-hidden="true"><div className="qjsLoginOrbit"/><div className="qjsLoginShield"><ShieldCheck size={58}/></div><span>Q JORDAN SOFT</span></div>
-                <h2>{isAr?"دخول الإدارة":"Administrator sign in"}</h2>
+                <div className="qjsLoginArt" aria-hidden="true"><div className="qjsLoginOrbit"/><div className="qjsLoginShield qjsLoginBrand"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div></div>
+                <h1>{content.adminLogin}</h1>
+                {content.adminText && <p>{content.adminText}</p>}
                 <label>{content.email}<input type="email" autoComplete="username" required placeholder={content.email} value={adminLogin.email} onChange={e=>setAdminLogin({...adminLogin,email:e.target.value})}/></label>
                 <label>{content.password}<input type={showAdminPassword?"text":"password"} autoComplete="current-password" required placeholder={content.password} value={adminLogin.password} onChange={e=>setAdminLogin({...adminLogin,password:e.target.value})}/></label>
                 <label className="qjsShowPassword"><input type="checkbox" checked={showAdminPassword} onChange={e=>setShowAdminPassword(e.target.checked)}/>{isAr?"إظهار كلمة المرور":"Show password"}</label>
@@ -1888,7 +1921,7 @@ export default function App() {
                 <div className="emptyGallery">{content.noScreenshots}</div>
               ) : (
                 <div className="screenshotsGrid">
-                  {screenshots.map((shot) => (
+                  {screenshots.map((shot, index) => (
                     <div className="screenshotCard" key={shot.id}>
                       <button type="button" className="qjsGalleryThumb" onClick={()=>setGalleryIndex(index)} aria-label={isAr?"تكبير الصورة":"Enlarge screenshot"}><img loading="lazy" src={shot.image_url} alt={getText(shot,"title") || "Project screenshot"}/><span><Images size={16}/> {isAr?"تكبير":"Enlarge"}</span></button>
                       <div className="screenshotContent">
