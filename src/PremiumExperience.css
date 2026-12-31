@@ -219,3 +219,62 @@
   .qjsRealDash .qjsRequestList article {flex-wrap:nowrap;}
 }
 @media(prefers-reduced-motion:reduce),(hover:none){.qjsRealDash{transform:none;transition:none;}.qjsSupportFaq summary svg{transition:none;}}
+
+/* V3 / separated administrative access and responsive account settings. */
+.site .qjsAdminAccessV3{display:block;padding:clamp(24px,5vw,72px) clamp(16px,5vw,70px);min-height:calc(100vh - 92px)}
+.qjsAdminAccessGrid{width:min(1080px,100%);margin:auto;display:grid;grid-template-columns:minmax(0,.95fr) minmax(0,1fr);border:1px solid var(--qjs-surface-border);border-radius:27px;overflow:hidden;box-shadow:0 24px 64px #08132126;background:var(--qjs-card-solid)}
+.qjsAdminAccessBrand{position:relative;isolation:isolate;background:radial-gradient(ellipse at 15% 20%,#315778 0,transparent 63%),linear-gradient(145deg,#142841,#07111f);color:#eef5ff;padding:clamp(30px,5vw,64px);display:flex;flex-direction:column;justify-content:center;gap:28px;min-height:490px;overflow:hidden}
+.qjsAdminAccessBrand:before,.qjsAdminAccessBrand:after{content:"";position:absolute;z-index:-1;inset:12% -36% -16% 35%;border:1px solid #d6a84a30;border-radius:50%;transform:rotate(-34deg);pointer-events:none}
+.qjsAdminAccessBrand:after{inset:24% -42% -2% 40%;border-color:#789fc42a;transform:rotate(24deg)}
+.qjsAdminAccessLogo{width:88px;height:88px;border:1px solid #e9c68790;padding:3px;background:#0c1c2d;border-radius:22px;box-shadow:0 7px 0 #7c5929,0 19px 25px #01060f66}
+.qjsAdminAccessLogo img{display:block;width:100%;height:100%;object-fit:cover;border-radius:17px}
+.qjsAdminBrandEyebrow{font-size:12px;font-weight:700;letter-spacing:.13em;color:#e4ba68}
+.site .qjsAdminAccessBrand h2{margin:12px 0 14px;font-size:clamp(26px,3.3vw,44px);font-weight:800;line-height:1.16;color:#fff}
+.site .qjsAdminAccessBrand p{color:#d5e3f2!important;font-size:15px;line-height:1.8;margin:0}
+.qjsAdminAccessBrand ul{padding:0;margin:0;list-style:none;display:grid;gap:15px}
+.qjsAdminAccessBrand li{display:flex;align-items:center;gap:12px;font-size:14px;color:#e5edf7}
+.qjsAdminAccessBrand li svg{flex-shrink:0;color:#e5bb72}
+.site .qjsAdminAccessGrid .qjsAdminLogin{display:flex;flex-direction:column;align-items:stretch;justify-content:center;margin:0;width:100%;max-width:none;box-sizing:border-box;padding:clamp(24px,4.5vw,54px);gap:18px;border:0;box-shadow:none;background:var(--qjs-card-solid);min-width:0;border-radius:0}
+.qjsAdminLoginHeading{display:grid;justify-items:start;gap:8px}
+.site .qjsAdminLoginHeading h1{text-align:start!important;margin:0;font-size:clamp(24px,2.6vw,34px)!important}
+.site .qjsAdminLoginHeading p{margin:0;font-size:14px!important;line-height:1.7}
+.qjsAdminCredentials,.qjsAdminPasswordForm{display:grid;gap:16px}
+.qjsAdminCredentials label,.qjsAdminPasswordForm label{display:grid;gap:7px;font-weight:600;font-size:14px}
+.site .qjsAdminCredentials input:not([type=checkbox]),.site .qjsAdminPasswordForm input{width:100%;box-sizing:border-box;min-width:0;min-height:48px;padding:10px 12px;border:1px solid var(--qjs-surface-border);border-radius:11px;background:var(--qjs-input,var(--qjs-card-solid));color:inherit;font:inherit}
+.qjsAdminLoginOptions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.site .qjsAdminLogin .qjsAdminTextAction{min-height:0;padding:4px 0;background:none;border:none;box-shadow:none;color:var(--qjs-accent-text);font-size:13px;text-decoration:underline;cursor:pointer}
+.qjsAdminLoginFoot{display:flex;align-items:center;justify-content:center;gap:6px;padding-top:16px;border-top:1px solid var(--qjs-surface-border);font-size:12px;color:var(--qjs-muted)}
+.qjsAdminLoginFoot svg{color:var(--qjs-accent-text)}
+.qjsAdminHeaderV3{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.qjsAdminHeaderActions{display:flex;align-items:center;gap:12px;flex-wrap:wrap;min-width:0}
+.qjsAdminHeaderActions button,.qjsAdminConnection button{display:flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.qjsAdminIdentity{display:flex;gap:10px;align-items:center;min-width:0;padding:10px 13px;border:1px solid var(--qjs-surface-border);border-radius:13px;background:var(--qjs-card-solid)}
+.qjsAdminIdentity div{min-width:0;overflow-wrap:anywhere}
+.qjsAdminIdentity strong,.qjsAdminIdentity small{display:block}
+.qjsAdminIdentity small{font-size:12px;color:var(--qjs-muted)}
+.qjsAdminIdentity>svg:first-child{flex-shrink:0;color:var(--qjs-accent-text)}
+.qjsAdminVerified{flex-shrink:0;color:#229b75}
+.qjsAdminConnection{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin:12px 0 18px;padding:12px 15px;border:1px solid var(--qjs-surface-border);border-radius:13px;background:var(--qjs-card-solid);font-size:13px}
+.qjsAdminConnectionState{display:flex;align-items:center;gap:8px;font-weight:600}
+.qjsAdminConnectionState.ready svg{color:#229b75}.qjsAdminConnectionState.error svg{color:#dc5b48}
+.qjsAdminConnection small{color:var(--qjs-muted)}.qjsAdminConnection button{margin-inline-start:auto}
+.qjsAdminSettings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:24px 0}
+.qjsAdminSettingsCard{border:1px solid var(--qjs-surface-border);border-radius:18px;padding:clamp(17px,2.5vw,28px);background:var(--qjs-card-solid);min-width:0}
+.site .qjsAdminPasswordForm p{font-size:13px!important;line-height:1.7}
+.qjsAdminSettingsCard .adminPlusBtn{margin-top:12px;max-width:100%}
+@media(max-width:760px){.qjsAdminAccessGrid{grid-template-columns:1fr}.qjsAdminAccessBrand{min-height:0;gap:14px;padding:24px}.qjsAdminAccessLogo{width:60px;height:60px;border-radius:14px}.qjsAdminAccessLogo img{border-radius:10px}.qjsAdminAccessBrand h2{font-size:25px!important}.qjsAdminAccessBrand ul{display:none}.qjsAdminAccessGrid .qjsAdminLogin{padding:24px!important}.qjsAdminSettings{grid-template-columns:1fr}.qjsAdminHeaderActions{width:100%}.qjsAdminIdentity{flex:1;min-width:0}.qjsAdminHeaderActions button{flex-shrink:0}.qjsAdminConnection button{margin-inline-start:0}}
+@media(max-width:400px){.qjsAdminHeaderActions{align-items:stretch}.qjsAdminIdentity{flex-basis:100%}.qjsAdminHeaderActions button{width:100%}.qjsAdminConnection button{width:100%}}
+.site .qjsAdminCredentials button[type=submit],.site .qjsAdminPasswordForm button[type=submit]{background:linear-gradient(135deg,#ffe4a4,#c79846)!important;color:#101e31!important;box-shadow:0 8px 20px #8c632a30;border:1px solid #ebc379!important;font-weight:750}
+.site .qjsAdminCredentials button[type=submit]:disabled,.site .qjsAdminPasswordForm button[type=submit]:disabled{opacity:.55;cursor:not-allowed}
+.site .qjsAdminWorkspace .qjsAdminNav{align-items:stretch}
+.site .qjsAdminWorkspace .qjsAdminNav button{min-height:50px;font-size:14px;padding:8px 10px;text-wrap:balance;line-height:1.4}
+.site .qjsAdminBanner{padding:clamp(18px,2.5vw,34px);margin-block:14px}
+.site .qjsAdminBanner h2{font-size:clamp(23px,2.8vw,36px);margin:8px 0}
+.site .qjsAdminBannerIcon{width:84px;height:84px;border-radius:19px}
+.site .qjsAdminBannerIcon svg{width:50px;height:50px}
+.site .qjsAdminWorkspace .stats{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-block:16px}
+.site .qjsAdminWorkspace .stats .card{padding:clamp(15px,2vw,25px);text-align:start;min-width:0}
+.site .qjsAdminWorkspace .stats .card>svg{background:linear-gradient(140deg,#ffe2a5,#ca9d51)!important;color:#132338!important;box-shadow:0 4px 0 #855a26;width:42px;height:42px;border-radius:12px;padding:10px;box-sizing:border-box}
+.site .qjsAdminWorkspace .stats .card h2{font-size:clamp(26px,3vw,36px);margin-block:6px}
+.site .qjsAdminWorkspace .stats .card p{font-size:14px!important;line-height:1.45}
+@media(max-width:800px){.site .qjsAdminWorkspace .stats{grid-template-columns:repeat(2,minmax(0,1fr))}.site .qjsAdminBannerIcon{width:58px;height:58px;border-radius:14px}.site .qjsAdminBannerIcon svg{width:32px;height:32px}}

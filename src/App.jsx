@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   Code2,
   Briefcase,
@@ -42,13 +42,15 @@ import {
   Trash2,
   TrendingUp,
   Zap,
+  LockKeyhole, KeyRound, RefreshCw, LogOut, Settings, CircleCheck, CircleAlert,
 } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import "./App.css";
 import { HeroShowcase, CustomerPortal, DocumentFrame, SupportContacts, WebsitePrivacy, HelpCenter } from "./PremiumExperience";
 
 const BRAND_LOGO = `${import.meta.env.BASE_URL}logo.png`;
-const PORTAL_CONFIGURED = import.meta.env.VITE_QJS_PORTAL_ENABLED === "true";
+// The database release record is mandatory; explicit false keeps a local preview offline.
+const PORTAL_CONFIGURED = import.meta.env.VITE_QJS_PORTAL_ENABLED !== "false";
 const ROUTES = { home: "/", quote: "/request-quote", admin: "/admin", account: "/account", privacy: "/privacy-policy", support: "/support", websitePrivacy: "/website-privacy", help: "/help-center" };
 const routePath = (page) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${ROUTES[page] || "/"}`;
 export default function App() {
@@ -130,6 +132,14 @@ export default function App() {
   const [authConfigured, setAuthConfigured] = useState(false);
   const [customerEnabled, setCustomerEnabled] = useState(false);
   const [adminNotice, setAdminNotice] = useState("");
+  const [configStatus, setConfigStatus] = useState(PORTAL_CONFIGURED ? "checking" : "preview");
+  const [membershipStatus, setMembershipStatus] = useState("idle");
+  const [adminAccessMode, setAdminAccessMode] = useState(() => new URLSearchParams(window.location.search).get("recovery")==="1" ? "recovery" : "signin");
+  const [newAdminPassword, setNewAdminPassword] = useState({password:"",confirmation:""});
+  const [adminSecurityNotice, setAdminSecurityNotice] = useState("");
+  const activeAdminRef = useRef(null);
+  const [quoteLoad, setQuoteLoad] = useState({state:"idle",at:null});
+  const quoteRequestSequence = useRef(0);
   useEffect(() => {
     // Remove the legacy client-side administrator record; it is not authorization.
     localStorage.removeItem("qjs_admin");
@@ -137,22 +147,44 @@ export default function App() {
     let active = true;
     (async () => {
       const {data,error} = await supabase.from("qjs_portal_settings").select("customer_enabled").eq("id",1).maybeSingle();
-      if (!active || error || !data) return;
+      if (!active) return;
+      if (error || !data) {setConfigStatus("unavailable");return;}
+      setConfigStatus("ready");
       setAuthConfigured(true);
       setCustomerEnabled(data.customer_enabled === true);
     })();
     const {data:{subscription}} = supabase.auth.onAuthStateChange((_event, current) => {
-      if (active) setSession(current || null);
+      if (active) {
+        // Clear administrative data synchronously for every identity change.
+        if (activeAdminRef.current && activeAdminRef.current !== current?.user?.id) {
+          activeAdminRef.current=null;
+          quoteRequestSequence.current++;
+          setAdmin(null);setQuotes([]);setQuoteLoad({state:"idle",at:null});
+        }
+        setSession(current || null);
+        if (_event==="PASSWORD_RECOVERY" && window.location.pathname.replace(/\/+$/,"") === routePath("admin")) setAdminAccessMode("recovery");
+      }
     });
     return () => {active=false;subscription.unsubscribe();};
   }, []);
   useEffect(() => {
     let active=true;
+    activeAdminRef.current=null;
+    quoteRequestSequence.current++;
     setAdmin(null);
     setQuotes([]);
-    if (!authConfigured || !session?.user?.id) return;
+    setQuoteLoad({state:"idle",at:null});
+    if (!authConfigured || !session?.user?.id) {setMembershipStatus("idle");return;}
+    setMembershipStatus("checking");
     supabase.from("qjs_website_admins").select("user_id").eq("user_id",session.user.id).maybeSingle()
-      .then(({data,error})=>{if(active && !error && data) setAdmin({id:data.user_id,email:session.user.email});});
+      .then(({data,error})=>{
+        if (!active) return;
+        if (!error && data && data.user_id===session.user.id) {
+          activeAdminRef.current=data.user_id;
+          setAdmin({id:data.user_id,email:session.user.email});
+          setMembershipStatus("verified");
+        } else setMembershipStatus(error?"error":"denied");
+      });
     return ()=>{active=false;};
   }, [authConfigured,session?.user?.id]);
   const [adminSection, setAdminSection] = useState("qjs-admin-overview");
@@ -282,7 +314,7 @@ export default function App() {
       quoteBtn: "Request a quotation",
       adminBtn: "Administration",
       command: "Business Command Center",
-      quoteRequests: "Quote Requests",
+      quoteRequests: "Quotation requests",
       totalQuoteRequests: "Total quote requests",
       projects: "Projects",
       activeProjects: "Active projects",
@@ -552,13 +584,20 @@ export default function App() {
   };
 
   const fetchQuotes = async () => {
-    if (!admin || !authConfigured) return;
-    const { data, error } = await supabase
-      .from("quote_requests")
-      .select("*")
-      .order("created_at", { ascending: false });
-
-    if (!error) setQuotes(data || []);
+    if (!admin || !authConfigured || activeAdminRef.current!==admin.id) return;
+    const seq=++quoteRequestSequence.current;
+    const owner=admin.id;
+    setQuoteLoad(v=>({...v,state:"loading"}));
+    try {
+      const { data, error } = await supabase
+        .from("quote_requests").select("*").order("created_at", {ascending:false});
+      if (seq!==quoteRequestSequence.current || activeAdminRef.current!==owner) return;
+      if(error) {setQuoteLoad(v=>({...v,state:"error"}));return;}
+      setQuotes(data||[]);
+      setQuoteLoad({state:"ready",at:new Date()});
+    } catch {
+      if(seq===quoteRequestSequence.current && activeAdminRef.current===owner) setQuoteLoad(v=>({...v,state:"error"}));
+    }
   };
 
   const fetchProjects = async () => {
@@ -645,8 +684,13 @@ export default function App() {
 
   }, []);
   useEffect(() => {
-    if (admin && authConfigured) fetchQuotes();
-  }, [admin, authConfigured]);
+    if (!admin || !authConfigured || page!=="admin" || adminAccessMode==="recovery") return;
+    fetchQuotes();
+    const onFocus=()=>fetchQuotes();
+    window.addEventListener("focus",onFocus);
+    const timer=window.setInterval(()=>{if(document.visibilityState==="visible")fetchQuotes();},45000);
+    return ()=>{window.removeEventListener("focus",onFocus);window.clearInterval(timer);};
+  }, [admin, authConfigured, page, adminAccessMode]);
 
   const submitQuote = async (e) => {
     e.preventDefault();
@@ -680,17 +724,16 @@ export default function App() {
   };
 
   const updateQuoteStatus = async (id, status) => {
-    const { error } = await supabase
-      .from("quote_requests")
-      .update({ status })
-      .eq("id", id);
-
-    if (error) {
-      alert(error.message);
-      return;
-    }
-
-    fetchQuotes();
+    if (!admin || activeAdminRef.current!==admin.id || loading) return;
+    setLoading(true);
+    try {
+      const { data, error } = await supabase.from("quote_requests")
+        .update({ status }).eq("id", id).select("id,status").maybeSingle();
+      if (error || !data) throw new Error("not_updated");
+      await fetchQuotes();
+    } catch {
+      alert(isAr?"تعذر تحديث حالة الطلب. يرجى تحديث القائمة والتحقق من الصلاحيات.":"The request status could not be updated. Refresh and check your permissions.");
+    } finally {setLoading(false);}
   };
 
   const loginAdmin = async (e) => {
@@ -702,19 +745,68 @@ export default function App() {
       const {data,error} = await supabase.auth.signInWithPassword({email:adminLogin.email.trim(),password:adminLogin.password});
       if (error || !data.user) throw new Error("auth");
       const membership = await supabase.from("qjs_website_admins").select("user_id").eq("user_id",data.user.id).maybeSingle();
-      if (membership.error || !membership.data) {
-        await supabase.auth.signOut();
+      if (membership.error || !membership.data || membership.data.user_id!==data.user.id) {
+        await supabase.auth.signOut({scope:"local"});
         setAdmin(null);
         setAdminNotice(isAr ? "هذا الحساب غير مخوّل بالوصول إلى الإدارة." : "This account is not authorised to access administration.");
         return;
       }
       setAdminLogin({email:"",password:""});
+      activeAdminRef.current=membership.data.user_id;
+      setMembershipStatus("verified");
       setAdmin({id:membership.data.user_id,email:data.user.email});
     } catch {
       setAdminNotice(content.invalidLogin);
     } finally {
       setLoading(false);
+      setAdminLogin(v=>({...v,password:""}));
     }
+  };
+
+  const requestAdminRecovery = async (e) => {
+    e.preventDefault();
+    if (!authConfigured || loading) return;
+    setLoading(true);setAdminNotice("");
+    try {
+      const redirectTo=window.location.origin+routePath("admin")+"?recovery=1";
+      const {error}=await supabase.auth.resetPasswordForEmail(adminLogin.email.trim(),{redirectTo});
+      if(error) throw error;
+      setAdminNotice(isAr?"إذا كان البريد مسجلاً ومصرحاً بالإرسال، ستصلك رسالة الاستعادة. تحقق من البريد غير المرغوب فيه.":"If email delivery is configured and the address is registered, a recovery link will arrive. Check your spam folder.");
+    } catch {
+      setAdminNotice(isAr?"تعذر إرسال طلب الاستعادة الآن. يرجى المحاولة لاحقاً أو التواصل مع مسؤول النظام.":"Recovery could not be requested. Try again later or contact the system administrator.");
+    } finally {setLoading(false);}
+  };
+  const logoutAdmin=async()=>{
+    setLoading(true);
+    setAdminSecurityNotice("");
+    try {
+      const {error}=await supabase.auth.signOut({scope:"local"});
+      if(error) throw error;
+      activeAdminRef.current=null;quoteRequestSequence.current++;
+      setAdmin(null);setSession(null);setQuotes([]);setQuoteLoad({state:"idle",at:null});
+      setAdminSection("qjs-admin-overview");setOpenAdminForm("");setAdminAccessMode("signin");
+      setAdminLogin({email:"",password:""});setAdminNotice("");setNewAdminPassword({password:"",confirmation:""});
+      window.history.replaceState({}, "", routePath("admin"));
+    } catch {setAdminSecurityNotice(isAr?"تعذر تسجيل الخروج. يرجى إعادة المحاولة.":"Unable to sign out. Please try again.");}
+    finally{setLoading(false);}
+  };
+  const saveAdminPassword=async(e)=>{
+    e.preventDefault();
+    if(!admin || !authConfigured || membershipStatus!=="verified" || loading) return;
+    if(newAdminPassword.password.length<12 || newAdminPassword.password!==newAdminPassword.confirmation) {
+      setAdminSecurityNotice(isAr?"استخدم 12 حرفاً على الأقل وتأكد من تطابق كلمتي المرور.":"Use at least 12 characters and ensure both passwords match.");return;
+    }
+    setLoading(true);setAdminSecurityNotice("");
+    try {
+      const {error}=await supabase.auth.updateUser({password:newAdminPassword.password});
+      if(error) throw error;
+      setNewAdminPassword({password:"",confirmation:""});
+      if(adminAccessMode==="recovery"){
+        setAdminAccessMode("signin");window.history.replaceState({}, "", routePath("admin"));
+      }
+      setAdminSecurityNotice(isAr?"تم تحديث كلمة المرور بنجاح.":"Password updated successfully.");
+    } catch {setAdminSecurityNotice(isAr?"تعذر تغيير كلمة المرور. قد يلزم تسجيل الدخول أو التحقق مرة أخرى.":"Password could not be changed. You may need to sign in or verify again.");}
+    finally{setLoading(false);}
   };
 
   const uploadProjectImage = async () => {
@@ -1192,6 +1284,13 @@ export default function App() {
     }
   };
 
+  const passwordFields = () => <form className="qjsAdminPasswordForm" onSubmit={saveAdminPassword}>
+    <p>{isAr?"تُستخدم كلمة المرور لهذا الحساب في الخدمات التي تعتمد المصادقة المشتركة.":"This password applies to services using this shared authentication account."}</p>
+    <label>{isAr?"كلمة المرور الجديدة":"New password"}<input type="password" minLength={12} autoComplete="new-password" required value={newAdminPassword.password} onChange={e=>setNewAdminPassword(v=>({...v,password:e.target.value}))}/></label>
+    <label>{isAr?"تأكيد كلمة المرور":"Confirm password"}<input type="password" minLength={12} autoComplete="new-password" required value={newAdminPassword.confirmation} onChange={e=>setNewAdminPassword(v=>({...v,confirmation:e.target.value}))}/></label>
+    <button className="primary" type="submit" disabled={loading}><KeyRound size={17}/>{isAr?"حفظ كلمة المرور":"Save password"}</button>
+  </form>;
+
   return (
     <div className={`site ${isAr ? "rtl" : "ltr"} theme-${theme}`} dir={isAr ? "rtl" : "ltr"} data-page={page}>
       <div className="qjsSignatureBackdrop" aria-hidden="true">
@@ -1528,49 +1627,47 @@ export default function App() {
       )}
 
       {page === "admin" && (
-        <section className={`formSection ${admin ? "qjsAdminWorkspace" : "qjsAdminSignIn"}`}>
-          {!admin ? (
-            <>
-              <form className="quoteForm qjsAdminLogin" onSubmit={loginAdmin}>
-                <div className="qjsLoginArt" aria-hidden="true"><div className="qjsLoginOrbit"/><div className="qjsLoginShield qjsLoginBrand"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div></div>
-                <h1>{content.adminLogin}</h1>
-                {!authConfigured && <div className="qjsAdminActivation">{isAr?"يتطلب تسجيل الدخول تهيئة المصادقة الإدارية الآمنة قبل التفعيل.":"Administrator sign-in requires secure authentication configuration before activation."}</div>}
-                {adminNotice && <div className="qjsAdminActivation" role="alert">{adminNotice}</div>}
-                {content.adminText && <p>{content.adminText}</p>}
-                <label>{content.email}<input type="email" autoComplete="username" required placeholder={content.email} value={adminLogin.email} onChange={e=>setAdminLogin({...adminLogin,email:e.target.value})}/></label>
-                <label>{content.password}<input type={showAdminPassword?"text":"password"} autoComplete="current-password" required placeholder={content.password} value={adminLogin.password} onChange={e=>setAdminLogin({...adminLogin,password:e.target.value})}/></label>
-                <label className="qjsShowPassword"><input type="checkbox" checked={showAdminPassword} onChange={e=>setShowAdminPassword(e.target.checked)}/>{isAr?"إظهار كلمة المرور":"Show password"}</label>
-                <button type="submit" disabled={loading || !authConfigured}>{loading?(isAr?"جاري الدخول...":"Logging in..."):<><Shield size={17}/> {content.adminLogin}</>}</button>
-              </form>
-            </>
+        <section className={`formSection ${admin && adminAccessMode!=="recovery" ? "qjsAdminWorkspace" : "qjsAdminSignIn qjsAdminAccessV3"}`}>
+          {!admin || adminAccessMode==="recovery" ? (
+            <div className="qjsAdminAccessGrid">
+              <aside className="qjsAdminAccessBrand">
+                <div className="qjsAdminAccessLogo"><img src={BRAND_LOGO} alt="Q Jordan Soft" width="512" height="512"/></div>
+                <div><span className="qjsAdminBrandEyebrow">Q JORDAN SOFT</span><h2>{isAr?"منظومة الإدارة الرقمية":"Administration workspace"}</h2><p>{isAr?"إدارة محتوى الموقع والخدمات وطلبات العملاء من خلال مساحة عمل موحدة.":"A single workspace for website content, services and customer inquiries."}</p></div>
+                <ul>{[[ShieldCheck,isAr?"وصول مخصص للمخولين":"Authorised access"],[LayoutDashboard,isAr?"إدارة المحتوى والخدمات":"Content and service management"],[FileText,isAr?"متابعة طلبات العملاء":"Customer inquiry management"]].map(([Icon,label])=><li key={label}><Icon size={20}/>{label}</li>)}</ul>
+              </aside>
+              <div className="quoteForm qjsAdminLogin">
+                <div className="qjsAdminLoginHeading"><div className="qjsContentSymbol"><LockKeyhole size={28}/></div><h1>{adminAccessMode==="reset"?(isAr?"استعادة كلمة المرور":"Password recovery"):adminAccessMode==="recovery"?(isAr?"تعيين كلمة مرور جديدة":"Set a new password"):(isAr?"تسجيل الدخول الإداري":"Administrator sign-in")}</h1><p>{isAr?"للحسابات الإدارية المصرح لها فقط.":"For authorised administrative accounts only."}</p></div>
+                {!authConfigured && <div className="qjsAdminActivation" role="status">{configStatus==="checking"?(isAr?"جارٍ التحقق من إعدادات الدخول…":"Checking sign-in configuration…"):configStatus==="unavailable"?(isAr?"تعذر الاتصال بإعدادات المصادقة. يرجى إعادة تحميل الصفحة.":"Authentication configuration is unavailable. Please reload the page."):(isAr?"نسخة معاينة؛ الدخول الفعلي غير مفعّل.":"Preview: live sign-in is not enabled.")}</div>}
+                {adminNotice && <div className="qjsAdminActivation" role="status">{adminNotice}</div>}
+                {adminSecurityNotice && <div className="qjsAdminActivation" role="status">{adminSecurityNotice}</div>}
+                {adminAccessMode==="recovery" ? (admin && membershipStatus==="verified" ? passwordFields() : <div className="qjsAdminActivation" role="status">{membershipStatus==="checking"||configStatus==="checking"?(isAr?"جارٍ التحقق من رابط الاستعادة…":"Verifying the recovery link…"):(isAr?"رابط الاستعادة غير صالح أو لا يخص حساباً إدارياً مخولاً.":"The recovery link is not valid for an authorised administrator.")}<button type="button" className="secondary" onClick={()=>{setAdminAccessMode("reset");setAdminNotice("");}}>{isAr?"طلب رابط جديد":"Request a new link"}</button></div>) : (
+                <form className="qjsAdminCredentials" onSubmit={adminAccessMode==="reset"?requestAdminRecovery:loginAdmin}>
+                  <label>{content.email}<input type="email" autoComplete="username" required placeholder="name@example.com" value={adminLogin.email} onChange={e=>setAdminLogin({...adminLogin,email:e.target.value})}/></label>
+                  {adminAccessMode==="signin"&&<><label>{content.password}<input type={showAdminPassword?"text":"password"} autoComplete="current-password" required placeholder={content.password} value={adminLogin.password} onChange={e=>setAdminLogin({...adminLogin,password:e.target.value})}/></label>
+                  <div className="qjsAdminLoginOptions"><label className="qjsShowPassword"><input type="checkbox" checked={showAdminPassword} onChange={e=>setShowAdminPassword(e.target.checked)}/>{isAr?"إظهار كلمة المرور":"Show password"}</label><button className="qjsAdminTextAction" type="button" onClick={()=>{setAdminAccessMode("reset");setAdminNotice("");setAdminLogin(v=>({...v,password:""}));}}>{isAr?"نسيت كلمة المرور؟":"Forgot password?"}</button></div></>}
+                  <button type="submit" disabled={loading||!authConfigured||membershipStatus==="checking"}>{loading?(isAr?"جارٍ المعالجة…":"Please wait…"):adminAccessMode==="reset"?<><Mail size={17}/>{isAr?"إرسال رابط الاستعادة":"Send recovery link"}</>:<><Shield size={17}/>{isAr?"تسجيل الدخول":"Sign in"}</>}</button>
+                  {adminAccessMode==="reset"&&<button type="button" className="secondary" onClick={()=>{setAdminAccessMode("signin");setAdminNotice("");window.history.replaceState({},"",routePath("admin"));}}>{isAr?"العودة إلى تسجيل الدخول":"Return to sign-in"}</button>}
+                </form>)}
+                <div className="qjsAdminLoginFoot"><ShieldCheck size={16}/>{isAr?"بوابة منفصلة عن الموقع العام":"Separate from the public website"}</div>
+              </div>
+            </div>
           ) : (
             <div className="adminPanel">
-              <div className="adminHeader">
-                <div>
-                  <span className="badge">{content.adminTitle}</span>
-                  <h1>{content.adminTitle}</h1>
-                  <p className="adminText">{content.adminText}</p>
-                </div>
-                <button
-                  className="secondary"
-                  onClick={async () => {
-                    await supabase.auth.signOut();
-                    setAdmin(null);
-                    setQuotes([]);
-                  }}
-                >
-                  {content.logout}
-                </button>
+              <div className="adminHeader qjsAdminHeaderV3">
+                <div><h1>{isAr?"لوحة الإدارة":"Administration"}</h1><p className="adminText">{isAr?"إدارة الموقع الإلكتروني وطلبات العملاء":"Manage the website and customer inquiries"}</p></div>
+                <div className="qjsAdminHeaderActions"><div className="qjsAdminIdentity"><UserCircle size={25}/><div><strong>{isAr?"حساب الإدارة":"Administrator"}</strong><small><bdi>{admin.email}</bdi></small></div><CircleCheck size={18} className="qjsAdminVerified"/></div><button className="secondary" disabled={loading} onClick={logoutAdmin}><LogOut size={18}/>{content.logout}</button></div>
               </div>
-
+              {adminSecurityNotice&&<div className="qjsAdminActivation" role="status">{adminSecurityNotice}</div>}
               <nav className="qjsAdminNav" aria-label={isAr?"أقسام الإدارة":"Admin sections"}>
-                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",content.servicesTitle],[Gem,"qjs-admin-packages",content.packagesTitle],[FileText,"qjs-admin-quotes",content.quoteRequests]].map(([Icon,id,label])=><button type="button" key={id} aria-pressed={adminSection===id} onClick={()=>{setAdminSection(id);setAdminContentSearch("");setOpenAdminForm("");}}><Icon size={19}/>{label}</button>)}
+                {[[LayoutDashboard,"qjs-admin-overview",isAr?"نظرة عامة":"Overview"],[Boxes,"qjs-admin-projects",content.projects],[Layers3,"qjs-admin-services",isAr?"الخدمات":"Services"],[Gem,"qjs-admin-packages",isAr?"الباقات":"Packages"],[FileText,"qjs-admin-quotes",content.quoteRequests],[Settings,"qjs-admin-settings",isAr?"الإعدادات":"Settings"]].map(([Icon,id,label])=><button type="button" key={id} aria-pressed={adminSection===id} onClick={()=>{setAdminSection(id);setAdminContentSearch("");setOpenAdminForm("");setNewAdminPassword({password:"",confirmation:""});setAdminSecurityNotice("");}}><Icon size={19}/>{label}</button>)}
               </nav>
+              <div className="qjsAdminConnection" role="status"><span className={`qjsAdminConnectionState ${quoteLoad.state}`}>{quoteLoad.state==="error"?<CircleAlert size={17}/>:quoteLoad.state==="ready"?<CircleCheck size={17}/>:<RefreshCw size={17}/>} {quoteLoad.state==="error"?(isAr?"تعذر تحديث الطلبات":"Inquiry refresh failed"):quoteLoad.state==="ready"?(isAr?"الطلبات محدثة":"Inquiries updated"):(isAr?"جارٍ تحميل الطلبات":"Loading inquiries")}</span>{quoteLoad.at&&<small>{isAr?"آخر تحديث:":"Last refresh:"} {quoteLoad.at.toLocaleTimeString(isAr?"ar-JO":"en-GB",{hour:"2-digit",minute:"2-digit"})}</small>}<button type="button" className="secondary" disabled={quoteLoad.state==="loading"||loading} onClick={fetchQuotes}><RefreshCw size={16}/>{isAr?"تحديث الطلبات":"Refresh inquiries"}</button></div>
               <div className="qjsAdminBanner" id="qjs-admin-overview" hidden={adminSection!=="qjs-admin-overview"}><div><span>Q JORDAN SOFT / MANAGEMENT</span><h2>{isAr?"مركز التحكم الرقمي":"Digital command center"}</h2><p>{isAr?"إدارة محتوى الموقع ومتابعة طلبات العملاء من مكان واحد.":"Manage website content and customer inquiries in one workspace."}</p></div><div className="qjsAdminBannerIcon" aria-hidden="true"><LayoutDashboard size={64}/></div></div>
               <div className="grid stats" hidden={adminSection!=="qjs-admin-overview"}>
                 <div className="card"><Boxes size={28}/><h2>{dbProjects.length}</h2><p>{isAr ? "المشاريع المحفوظة" : "Saved projects"}</p></div>
                 <div className="card"><FileText size={28}/><h2>{quotes.length}</h2><p>{content.quoteRequests}</p></div>
-                <div className="card"><Layers3 size={28}/><h2>{dbServices.length}</h2><p>{content.servicesTitle}</p></div>
+                <div className="card"><Layers3 size={28}/><h2>{dbServices.length}</h2><p>{isAr?"الخدمات":"Services"}</p></div>
+                <div className="card"><Gem size={28}/><h2>{dbPackages.length}</h2><p>{isAr?"الباقات":"Packages"}</p></div>
               </div>
 
               <section className="qjsAdminInsights" hidden={adminSection!=="qjs-admin-overview"}>
@@ -1591,7 +1688,7 @@ export default function App() {
                 </div>
                 {!catalogProjects.some(item => !dbProjects.some(existing => projectMatches(item,existing))) && <p>{isAr ? "جميع الأنظمة المقترحة محفوظة." : "All suggested systems are saved."}</p>}
               </section>
-              <div className="adminActionsBar">
+              <div className="adminActionsBar" hidden={adminSection==="qjs-admin-settings"||adminSection==="qjs-admin-quotes"}>
                 {adminOpenButton("project", content.addProject)}
                 {adminOpenButton("screenshots", content.addScreenshots)}
                 {adminOpenButton("service", content.addService)}
@@ -1599,6 +1696,10 @@ export default function App() {
                 {adminOpenButton("footer", content.editFooter)}
               </div>
 
+              <section id="qjs-admin-settings" hidden={adminSection!=="qjs-admin-settings"} className="qjsAdminSettings">
+                <article className="qjsAdminSettingsCard"><div className="qjsContentHeading"><div className="qjsContentSymbol"><ShieldCheck size={27}/></div><div><h2>{isAr?"أمان الحساب":"Account security"}</h2><p><bdi>{admin.email}</bdi></p></div></div>{passwordFields()}</article>
+                <article className="qjsAdminSettingsCard"><div className="qjsContentHeading"><div className="qjsContentSymbol"><Settings size={27}/></div><div><h2>{isAr?"بيانات التواصل":"Contact information"}</h2><p>{isAr?"تعديل بيانات التواصل المنشورة في الموقع.":"Edit public website contact information."}</p></div></div>{adminOpenButton("footer",content.editFooter)}</article>
+              </section>
               {openAdminForm === "project" && (
                 <div className="addProjectBox qjsEditor">
                   <div className="qjsEditorHeader"><div className="qjsContentSymbol"><Edit3 size={26}/></div><div><span>{isAr?"مركز تحرير المحتوى":"CONTENT EDITOR"}</span><h2>{editingProjectId ? content.update : content.addProject}</h2></div><button type="button" className="secondary qjsEditorClose" disabled={loading} aria-label={isAr?"إغلاق":"Close"} onClick={()=>setOpenAdminForm("")}><X size={20}/></button></div>
@@ -1796,7 +1897,7 @@ export default function App() {
                   <span role="status">{filteredQuotes.length} / {quotes.length}</span>
                 </div>
                 {filteredQuotes.length === 0 ? (
-                  <div className="quoteEmpty">{content.noQuotes}</div>
+                  <div className="quoteEmpty">{quoteLoad.state==="error"?(isAr?"لم يتم تحميل الطلبات. اضغط تحديث الطلبات لإعادة المحاولة.":"Inquiries were not loaded. Select Refresh inquiries to retry."):quoteLoad.state==="loading"?(isAr?"جارٍ تحميل الطلبات…":"Loading inquiries…"):content.noQuotes}</div>
                 ) : (
                   <div className="quotesGrid">
                     {filteredQuotes.map((quote) => (
@@ -1827,6 +1928,7 @@ export default function App() {
                           <select
                             className="statusSelect"
                             value={quote.status || "new"}
+                            disabled={loading}
                             onChange={(e) => updateQuoteStatus(quote.id, e.target.value)}
                           >
                             <option value="new">{content.statusNew}</option>
