@@ -46,20 +46,23 @@ import {
 } from "lucide-react";
 import { supabase } from "./supabaseClient";
 import "./App.css";
+import { CATALOG, projectMatches, mergeProjects, parseProjectRoute, projectPath, ProjectDirectory, ProjectPage, CompactFooter } from "./ProjectExperience";
 import { HeroShowcase, CustomerPortal, DocumentFrame, SupportContacts, WebsitePrivacy, HelpCenter } from "./PremiumExperience";
 
 const BRAND_LOGO = `${import.meta.env.BASE_URL}logo.png`;
 // The database release record is mandatory; explicit false keeps a local preview offline.
 const PORTAL_CONFIGURED = import.meta.env.VITE_QJS_PORTAL_ENABLED !== "false";
-const ROUTES = { home: "/", quote: "/request-quote", admin: "/admin", account: "/account", privacy: "/privacy-policy", support: "/support", websitePrivacy: "/website-privacy", help: "/help-center" };
+const ROUTES = { projects: "/projects", home: "/", quote: "/request-quote", admin: "/admin", account: "/account", privacy: "/privacy-policy", support: "/support", websitePrivacy: "/website-privacy", help: "/help-center" };
 const routePath = (page) => `${import.meta.env.BASE_URL.replace(/\/$/, "")}${ROUTES[page] || "/"}`;
 export default function App() {
   const getPageFromPath = () => {
     const path = window.location.pathname.replace(/\/+$/, "") || "/";
+    if(parseProjectRoute(path)) return "project";
     return Object.keys(ROUTES).find(key => (routePath(key).replace(/\/+$/, "") || "/") === path) || "home";
   };
 
   const [page, setPage] = useState(getPageFromPath);
+  const [projectRoute,setProjectRoute]=useState(()=>parseProjectRoute());
   useEffect(() => {
     const meta = document.createElement("meta");
     meta.name="robots"; meta.content="noindex, nofollow";
@@ -212,23 +215,6 @@ export default function App() {
     image: null,
   });
 
-  const [selectedProject, setSelectedProject] = useState(null);
-  const [galleryIndex, setGalleryIndex] = useState(null);
-  useEffect(() => { setGalleryIndex(null); }, [selectedProject]);
-  const [portfolioSearch, setPortfolioSearch] = useState("");
-  const [demoPlaying, setDemoPlaying] = useState(false);
-  const [demoStep, setDemoStep] = useState(0);
-  useEffect(() => { setDemoPlaying(false); setDemoStep(0); }, [selectedProject]);
-  useEffect(() => { if (!demoPlaying) return; const timer = window.setInterval(() => setDemoStep(step => (step + 1) % 3), 3500); return () => window.clearInterval(timer); }, [demoPlaying]);
-  const [portfolioCategory, setPortfolioCategory] = useState("");
-  useEffect(() => {
-    if (!selectedProject) return;
-    const previousOverflow = document.body.style.overflow;
-    const onKey = (event) => { if (event.key === "Escape") { if (galleryIndex !== null) setGalleryIndex(null); else setSelectedProject(null); } };
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => { document.body.style.overflow = previousOverflow; window.removeEventListener("keydown", onKey); };
-  }, [selectedProject, galleryIndex]);
   const [openAdminForm, setOpenAdminForm] = useState("");
   const [editingProjectId, setEditingProjectId] = useState(null);
   const [editingServiceId, setEditingServiceId] = useState(null);
@@ -303,7 +289,7 @@ export default function App() {
       navQuote: "Request a quotation",
       navAdmin: "Admin",
       navServices: "Services",
-      navPortfolio: "Portfolio",
+      navPortfolio: "Projects",
       navAbout: "About",
       navContact: "Contact",
       badge: "Modern Software Solutions",
@@ -379,7 +365,7 @@ export default function App() {
       projectTechnologiesAr: "Technologies - Arabic, comma separated",
       projectFeaturesEn: "Features - English, comma separated",
       projectFeaturesAr: "Features - Arabic, comma separated",
-      appUrl: "App Download URL",
+      appUrl: "Published website or app URL (HTTPS)",
       serviceTitleEn: "Service Title - English",
       serviceTitleAr: "Service Title - Arabic",
       serviceDescriptionEn: "Service Description - English",
@@ -437,7 +423,7 @@ export default function App() {
       navQuote: "طلب عرض سعر",
       navAdmin: "الإدارة",
       navServices: "الخدمات",
-      navPortfolio: "الأعمال",
+      navPortfolio: "المشاريع",
       navAbout: "من نحن",
       navContact: "تواصل معنا",
       badge: "حلول برمجية عصرية",
@@ -512,7 +498,7 @@ export default function App() {
       projectTechnologiesAr: "التقنيات باللغة العربية مفصولة بفاصلة",
       projectFeaturesEn: "الخصائص باللغة الإنجليزية مفصولة بفاصلة",
       projectFeaturesAr: "الخصائص باللغة العربية مفصولة بفاصلة",
-      appUrl: "رابط تنزيل التطبيق",
+      appUrl: "رابط الموقع المنشور أو التطبيق (HTTPS)",
       serviceTitleEn: "اسم الخدمة باللغة الإنجليزية",
       serviceTitleAr: "اسم الخدمة باللغة العربية",
       serviceDescriptionEn: "وصف الخدمة باللغة الإنجليزية",
@@ -671,7 +657,7 @@ export default function App() {
   }, [theme]);
 
   useEffect(() => {
-    const handlePopState = () => setPage(getPageFromPath());
+    const handlePopState = () => {setProjectRoute(parseProjectRoute());setPage(getPageFromPath());window.scrollTo({top:0,behavior:"instant"});};
     window.addEventListener("popstate", handlePopState);
     return () => window.removeEventListener("popstate", handlePopState);
   }, []);
@@ -1128,57 +1114,9 @@ export default function App() {
     },
   ];
 
-  const fallbackProjects = [
-    {
-      icon: MonitorSmartphone,
-      tag: isAr ? "نسخة توضيحية" : "Demonstration version",
-      title_en: "Smart School Bus",
-      title_ar: "تطبيق الحافلة المدرسية الذكية",
-      category_en: "Demonstration version",
-      category_ar: "نسخة توضيحية",
-      description_en: "School bus tracking app with notifications, roles, and live maps.",
-      description_ar: "تطبيق تتبع الحافلات المدرسية مع إشعارات فورية، صلاحيات، وخرائط مباشرة.",
-      details_en: "A full smart transportation platform for schools.",
-      details_ar: "منصة نقل ذكية كاملة للمدارس.",
-      technologies_en: "React Native, Supabase, Maps, Notifications",
-      technologies_ar: "React Native, Supabase, خرائط, إشعارات",
-      features_en: ["Live tracking", "Push notifications", "Admin dashboard"],
-      features_ar: ["تتبع مباشر", "إشعارات فورية", "لوحة تحكم"],
-    },
-    {
-      icon: Database,
-      tag: isAr ? "نظام أعمال" : "Business System",
-      title_en: "Pharma Ordering System",
-      title_ar: "نظام طلبات الأدوية",
-      category_en: "Business System",
-      category_ar: "نظام أعمال",
-      description_en: "Medicine ordering system with invoices, tracking, and approvals.",
-      description_ar: "نظام طلبات أدوية للصيدليات والمصانع مع فواتير وتتبع وموافقات.",
-      details_en: "A B2B ordering and approval system for pharmacies and factories.",
-      details_ar: "نظام طلبات وموافقات بين الصيدليات والمصانع.",
-      technologies_en: "React, Supabase, Dashboard",
-      technologies_ar: "React, Supabase, لوحة تحكم",
-      features_en: ["Orders", "Invoices", "Approvals"],
-      features_ar: ["طلبات", "فواتير", "موافقات"],
-    },
-  ];
-
-  const catalogProjects = [{ catalogKey: "school", icon: Users, title_en: "Q.School ERP", title_ar: "نظام إدارة المدارس", category_en: "Education", category_ar: "التعليم", description_en: "School administration and academic operations.", description_ar: "إدارة المدارس والعمليات الأكاديمية.", details_en: "School administration and academic operations.", details_ar: "إدارة المدارس والعمليات الأكاديمية.", features_en: [], features_ar: [] },
-    { catalogKey: "bayan", icon: BarChart3, title_en: "AL-BAYAN ERP", title_ar: "نظام البيان ERP", category_en: "Business", category_ar: "الأعمال", description_en: "Business and accounting management platform.", description_ar: "منصة إدارة الأعمال والمحاسبة.", details_en: "Business and accounting management platform.", details_ar: "منصة إدارة الأعمال والمحاسبة.", features_en: [], features_ar: [] },
-    { catalogKey: "pr", icon: FileText, title_en: "PR Platform", title_ar: "منصة طلبات الشراء", category_en: "Procurement", category_ar: "المشتريات", description_en: "Purchase requests, approvals and purchase orders.", description_ar: "طلبات الشراء والموافقات وأوامر الشراء.", details_en: "Purchase requests, approvals and purchase orders.", details_ar: "طلبات الشراء والموافقات وأوامر الشراء.", features_en: [], features_ar: [] },
-    { catalogKey: "inventory", icon: Boxes, title_en: "Inventory Management", title_ar: "إدارة المخزون", category_en: "Operations", category_ar: "العمليات", description_en: "Inventory and warehouse management project.", description_ar: "مشروع إدارة المخزون والمستودعات.", details_en: "Inventory and warehouse management project.", details_ar: "مشروع إدارة المخزون والمستودعات.", features_en: [], features_ar: [] },
-    { catalogKey: "flow", icon: Layers3, title_en: "FlowTrack", title_ar: "فلو تراك", category_en: "Operations", category_ar: "العمليات", description_en: "Workflow management project.", description_ar: "مشروع إدارة سير العمل.", details_en: "Workflow management project.", details_ar: "مشروع إدارة سير العمل.", features_en: [], features_ar: [] },
-    { catalogKey: "elec", icon: MonitorSmartphone, title_en: "ELECPOS", title_ar: "نظام نقاط البيع", category_en: "Retail", category_ar: "التجزئة", description_en: "Point-of-sale software project.", description_ar: "مشروع برمجيات نقاط البيع.", details_en: "Point-of-sale software project.", details_ar: "مشروع برمجيات نقاط البيع.", features_en: [], features_ar: [] },
-    { catalogKey: "account", icon: Database, title_en: "System Accountant", title_ar: "النظام المحاسبي", category_en: "Finance", category_ar: "المالية", description_en: "Accounting software project.", description_ar: "مشروع برمجيات محاسبية.", details_en: "Accounting software project.", details_ar: "مشروع برمجيات محاسبية.", features_en: [], features_ar: [] }];
-  const normalizeProject = (value) => String(value || "").toLowerCase().replace(/[^a-z0-9\u0600-\u06ff]/g, "");
-  const projectMatches = (a,b) => [a.title_en,a.title_ar].some(x => x && [b.title_en,b.title_ar].some(y => y && normalizeProject(x) === normalizeProject(y)));
-  const displayProjects = [...(dbProjects.length > 0 ? dbProjects : fallbackProjects), ...catalogProjects.filter(item => !dbProjects.some(existing => projectMatches(item,existing)))];
-  const portfolioCategories = [...new Set(displayProjects.map(p => p.category_en || p.category || p.category_ar || "").filter(Boolean))];
-  const visibleProjects = displayProjects.filter(p => {
-    const category = p.category_en || p.category || p.category_ar || "";
-    const searchable = [p.title_en,p.title_ar,p.title,p.description_en,p.description_ar,p.category_en,p.category_ar].filter(Boolean).join(" ").toLowerCase();
-    return (!portfolioCategory || category === portfolioCategory) && searchable.includes(portfolioSearch.trim().toLowerCase());
-  });
+  const catalogProjects=CATALOG;
+  const displayProjects=mergeProjects(dbProjects);
+  const currentProject=displayProjects.find(p=>p.slug===projectRoute?.slug);
   const displayServices = dbServices.length > 0 ? dbServices : defaultServices;
 
   const whyItems = [
@@ -1230,7 +1168,6 @@ export default function App() {
     const title = getText(item,"title");
     const intro = isAr ? `أرغب بالاستفسار عن ${kind==="project"?"نظام مشابه لـ":"خدمة"}: ${title}` : `I am interested in ${kind==="project"?"a system similar to":"the service"}: ${title}`;
     setFormData(prev => ({...prev, message: prev.message.includes(intro) ? prev.message : [intro,prev.message].filter(Boolean).join("\n\n")}));
-    setSelectedProject(null);
     navigateToPage("quote");
   };
 
@@ -1259,7 +1196,7 @@ export default function App() {
   const navButton = (key, label, Icon) => (
     <button
       type="button"
-      className={`${page === key ? "activeNav" : ""} ${key === "account" ? "qjsAccountNav" : ""}`}
+      className={`${page === key || (key==="projects"&&page==="project") ? "activeNav" : ""} ${key === "account" ? "qjsAccountNav" : ""}`}
       onClick={() => navigateToPage(key)}
     >
       <Icon size={17} />
@@ -1274,14 +1211,11 @@ export default function App() {
     </button>
   );
 
-  const openProjectModal = (project) => {
-    setSelectedProject(project);
-    setScreenshots([]);
-    if (project?.id) {
-      fetchScreenshots(project.id);
-    } else {
-      setScreenshots([]);
-    }
+  const openProjectPage = (project,tab="overview") => {
+    const nextPath=projectPath(project,tab);
+    if(window.location.pathname!==nextPath)window.history.pushState({}, "", nextPath);
+    setProjectRoute({slug:project.slug,tab});setPage("project");setMobileMenuOpen(false);
+    window.scrollTo({top:0,behavior:"instant"});
   };
 
   const passwordFields = () => <form className="qjsAdminPasswordForm" onSubmit={saveAdminPassword}>
@@ -1333,7 +1267,7 @@ export default function App() {
             {navButton("home", content.navHome, Home)}
             {navButton("quote", content.navQuote, FileText)}
             {navScrollButton("services", content.navServices, Boxes)}
-            {navScrollButton("portfolio", content.navPortfolio, Briefcase)}
+            {navButton("projects", content.navPortfolio, Briefcase)}
             {navScrollButton("about", content.navAbout, Info)}
             {navButton("help", isAr ? "الدعم" : "Support", Headphones)}
             {navButton("account", isAr ? "بوابة العملاء" : "Customer portal", UserCircle)}
@@ -1401,41 +1335,7 @@ export default function App() {
             </div>
           </section>
 
-          <section id="portfolio" className="section portfolio">
-            <div className="sectionTitle">
-              <span className="badge">{content.portfolioBadge}</span>
-              <h2>{content.portfolioTitle}</h2>
-              <p>{content.portfolioText}</p>
-            </div>
-
-            <div className="qjsPortfolioTools">
-              <input type="search" aria-label={isAr ? "بحث عن نظام" : "Search projects"} placeholder={isAr ? "ابحث عن نظام أو تطبيق..." : "Find a system or application..."} value={portfolioSearch} onChange={e => setPortfolioSearch(e.target.value)} />
-              <select aria-label={isAr ? "تصنيف الأنظمة" : "Project category"} value={portfolioCategory} onChange={e => setPortfolioCategory(e.target.value)}>
-                <option value="">{isAr ? "جميع التصنيفات" : "All categories"}</option>
-                {portfolioCategories.map(category => <option key={category} value={category}>{getText(displayProjects.find(p => (p.category_en || p.category || p.category_ar || "") === category), "category") || category}</option>)}
-              </select>
-              <span role="status">{visibleProjects.length} {isAr ? "نتيجة" : "results"}</span>
-            </div>
-            {visibleProjects.length === 0 && <p className="qjsNoResults">{isAr ? "لا توجد نتائج مطابقة." : "No matching projects."}</p>}
-            <div className="grid">
-              {visibleProjects.map((project) => {
-                const Icon = project.icon || Globe2;
-                return (
-                  <div className="projectCard" key={project.id || getText(project, "title")}>
-                    {project.image_url && <img className="projectImage" src={project.image_url} alt={getText(project, "title")} />}
-                    {!project.image_url && <div className={`qjsProjectVisual qjsProductArt qjsArt-${project.catalogKey || "generic"}`} aria-hidden="true"><div className="qjsProjectRing"/><div className="qjsArtScreen"><div className="qjsArtToolbar"><i/><i/><i/></div><div className="qjsArtBody"><div className="qjsArtSidebar"><i/><i/><i/></div><div className="qjsArtContent"><Icon size={34}/><div className="qjsArtMetrics"><i/><i/><i/></div><div className="qjsArtChart">{[32,62,45,85,70,100].map((h,i)=><i key={i} style={{height:h+"%"}}/>)}</div></div></div></div><div className="qjsArtPhone"><Icon size={22}/><i/><i/><i/></div><span>{getText(project,"title")}</span></div>}
-                    <div className="projectTop">
-                      <Icon size={34} />
-                      <span>{getText(project, "category") || project.tag || "Project"}</span>
-                    </div>
-                    <h3>{getText(project, "title")}</h3>
-                    <p>{getText(project, "description")}</p>
-                    <button onClick={() => openProjectModal(project)}>{content.viewProject}</button>
-                  </div>
-                );
-              })}
-            </div>
-          </section>
+          <ProjectDirectory projects={displayProjects} ar={isAr} open={openProjectPage}/>
 
           {dbPackages.length > 0 && (
             <section className="section offersSection">
@@ -1496,41 +1396,11 @@ export default function App() {
             </div>
             <button type="button" className="primary" onClick={()=>navigateToPage("quote")}>{isAr?"ابدأ مشروعك":"Start your project"}</button>
           </section>
-          <footer id="contact" className="footer qjsPremiumFooter">
-            <div className="qjsFooterIdentity">
-              <div className="qjsFooterEmblem" aria-hidden="true"><img src={BRAND_LOGO} alt="" width="512" height="512" /></div>
-              <h2>Q JORDAN SOFT</h2>
-              <p>{content.studio}</p>
-              {(footer?.address_en || footer?.address_ar) && (
-                <p>{isAr ? footer.address_ar : footer.address_en}</p>
-              )}
-            </div>
-
-            <div className="qjsFooterGroups">
-            <div><h3 className="qjsFooterLinksHeading">{isAr ? "معلومات التواصل" : "Contact information"}</h3><div className="footerLinks">
-              <a href={`tel:${footer?.phone||"+962791171687"}`}><Phone size={16}/> <bdi>{footer?.phone||"+962 79 117 1687"}</bdi></a>
-              <a href={`mailto:${footer?.email||"q.jordan.soft@gmail.com"}`}><Mail size={16}/> {footer?.email||"q.jordan.soft@gmail.com"}</a>
-              {footer?.whatsapp && <a href={footer.whatsapp} target="_blank" rel="noreferrer">WhatsApp</a>}
-              {footer?.facebook && <a href={footer.facebook} target="_blank" rel="noreferrer">Facebook</a>}
-              {footer?.instagram && <a href={footer.instagram} target="_blank" rel="noreferrer">Instagram</a>}
-              {footer?.linkedin && <a href={footer.linkedin} target="_blank" rel="noreferrer">LinkedIn</a>}
-            </div></div>
-            <div><h3 className="qjsFooterLinksHeading">{isAr ? "الموقع الإلكتروني" : "Website resources"}</h3><div className="footerLinks">
-              <button type="button" onClick={() => navigateToPage("websitePrivacy")}>{isAr ? "خصوصية الموقع" : "Website privacy"}</button>
-              <button type="button" onClick={() => navigateToPage("help")}>{content.supportCenter}</button>
-              <button type="button" onClick={() => navigateToPage("account")}>{isAr ? "بوابة العملاء" : "Customer portal"}</button>
-            </div></div>
-            <div><h3 className="qjsFooterLinksHeading">Smart School Bus Live</h3><div className="footerLinks">
-              <button type="button" onClick={() => navigateToPage("privacy")}>{content.privacyPolicy}</button>
-              <button type="button" onClick={() => navigateToPage("support")}>{isAr ? "دعم التطبيق" : "App support"}</button>
-            </div></div>
-            </div>
-
-            <div className="footerBottom">{content.rights}</div>
-          </footer>
         </>
       )}
 
+      {page === "projects" && <ProjectDirectory projects={displayProjects} ar={isAr} open={openProjectPage} standalone/>}
+      {page === "project" && (currentProject?<ProjectPage key={currentProject.slug} p={currentProject} ar={isAr} tab={projectRoute?.tab||"overview"} open={openProjectPage} navigate={navigateToPage} quote={p=>requestRelatedQuote(p,"project")} footer={footer}/>:<main className="qpxPage"><div className="qpxPanel"><h2>{isAr?"المشروع غير متاح":"Project unavailable"}</h2><button className="qpxGold" onClick={()=>navigateToPage("projects")}>{isAr?"جميع المشاريع":"All projects"}</button></div></main>)}
       {page === "account" && <CustomerPortal key={session?.user?.id || "guest"} ar={isAr} logo={BRAND_LOGO} enabled={authConfigured && customerEnabled} session={session} isAdmin={Boolean(admin)} navigate={navigateToPage}/>}
       {page === "websitePrivacy" && <WebsitePrivacy ar={isAr} navigate={navigateToPage}/>}
       {page === "help" && <HelpCenter ar={isAr} navigate={navigateToPage}/>}
@@ -1682,7 +1552,7 @@ export default function App() {
                 <div className="qjsCatalogAdminGrid">
                   {catalogProjects.filter(item => !dbProjects.some(existing => projectMatches(item, existing))).map(item => <button type="button" key={item.catalogKey} onClick={() => {
                     setEditingProjectId(null);
-                    setProjectForm({...emptyProject, title_en:item.title_en,title_ar:item.title_ar,category_en:item.category_en,category_ar:item.category_ar,description_en:item.description_en,description_ar:item.description_ar,details_en:item.details_en,details_ar:item.details_ar});
+                    setProjectForm({...emptyProject, title_en:item.title_en,title_ar:item.title_ar,category_en:item.category_en,category_ar:item.category_ar,description_en:item.description_en,description_ar:item.description_ar,details_en:item.details_en,details_ar:item.details_ar,features_en:item.features_en.join(", "),features_ar:item.features_ar.join(", ")});
                     setOpenAdminForm("project");
                   }}><PlusCircle size={18}/>{getText(item,"title")}</button>)}
                 </div>
@@ -1950,94 +1820,7 @@ export default function App() {
         </section>
       )}
 
-      {selectedProject && (
-        <div className="projectModalOverlay" onClick={() => setSelectedProject(null)}>
-          <div className="projectModal qjsDetail" role="dialog" aria-modal="true" aria-label={getText(selectedProject, "title")} onClick={(e) => e.stopPropagation()}>
-            <button type="button" className="qjsDetailClose" aria-label={content.close} onClick={() => setSelectedProject(null)}><X size={22}/></button>
-            {!selectedProject.image_url && <div className="qjsProjectVisual qjsDetailVisual" aria-hidden="true"><div className="qjsProjectRing"/><MonitorSmartphone size={64}/><span>Q JORDAN SOFT</span></div>}
-            {selectedProject.image_url && <img className="projectModalImage" src={selectedProject.image_url} alt={getText(selectedProject, "title")} />}
-
-            <span className="badge">{getText(selectedProject, "category") || selectedProject.tag}</span>
-            <h2>{getText(selectedProject, "title")}</h2>
-            <p>{getText(selectedProject, "description")}</p>
-
-            <div className="modalInfoGrid">
-              <div>
-                <h3>{content.projectDetails}</h3>
-                <p>{getText(selectedProject, "details") || getText(selectedProject, "description")}</p>
-              </div>
-              <div>
-                <h3>{content.technologies}</h3>
-                <p>{getText(selectedProject, "technologies") || (isAr ? "التفاصيل التقنية غير منشورة بعد" : "Technical details not published yet")}</p>
-              </div>
-            </div>
-
-            <section className="qjsDemo" aria-label={isAr ? "عرض تعريفي" : "Product introduction"}>
-              <div className="qjsDemoStage" key={demoStep}>
-                <div className="qjsDemoOrbit" aria-hidden="true"/>
-                {demoStep === 0 ? <MonitorSmartphone size={58}/> : demoStep === 1 ? <Layers3 size={58}/> : <MessageSquareQuote size={58}/>}
-                <small>Q JORDAN SOFT</small>
-                <h3>{demoStep === 0 ? getText(selectedProject,"title") : demoStep === 1 ? (isAr ? "عن النظام" : "About the system") : (isAr ? "تواصل معنا" : "Contact us")}</h3>
-                <p>{demoStep === 0 ? (getText(selectedProject,"category") || selectedProject.tag) : demoStep === 1 ? getText(selectedProject,"description") : (isAr ? "ناقش احتياجات مشروعك معنا" : "Discuss your project requirements with us")}</p>
-              </div>
-              <div className="qjsDemoControls">
-                <button type="button" className="secondary" onClick={() => setDemoPlaying(v => !v)}>{demoPlaying ? (isAr ? "إيقاف مؤقت" : "Pause") : (isAr ? "تشغيل العرض" : "Play introduction")}</button>
-                {[0,1,2].map(step => <button type="button" key={step} aria-label={`Slide ${step+1}`} aria-pressed={demoStep===step} onClick={() => setDemoStep(step)}>{step+1}</button>)}
-                <small>{isAr ? "عرض متحرك توضيحي" : "Animated illustration"}</small>
-              </div>
-            </section>
-            <div className="projectScreenshotsSection">
-              <div className="galleryHeader">
-                <span className="badge"><Images size={16} /> {content.screenshotsTitle}</span>
-                <p>{content.screenshotsText}</p>
-              </div>
-
-              {screenshots.length === 0 ? (
-                <div className="emptyGallery">{content.noScreenshots}</div>
-              ) : (
-                <div className="screenshotsGrid">
-                  {screenshots.map((shot, index) => (
-                    <div className="screenshotCard" key={shot.id}>
-                      <button type="button" className="qjsGalleryThumb" onClick={()=>setGalleryIndex(index)} aria-label={isAr?"تكبير الصورة":"Enlarge screenshot"}><img loading="lazy" src={shot.image_url} alt={getText(shot,"title") || "Project screenshot"}/><span><Images size={16}/> {isAr?"تكبير":"Enlarge"}</span></button>
-                      <div className="screenshotContent">
-                        <h3>{getText(shot, "title") || content.screenshotsTitle}</h3>
-                        <p>{getText(shot, "description")}</p>
-                        {admin && (
-                          <button className="dangerMiniBtn" onClick={() => deleteScreenshot(shot.id, shot.project_id)}>
-                            <Trash2 size={14} /> {content.deleteScreenshot}
-                          </button>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {galleryIndex!==null && screenshots[galleryIndex] && <div className="qjsGalleryViewer" role="dialog" aria-label={isAr?"معرض الصور":"Screenshot viewer"}><div className="qjsGalleryTop"><strong>{getText(screenshots[galleryIndex],"title") || content.screenshotsTitle}</strong><button type="button" onClick={()=>setGalleryIndex(null)} aria-label={content.close}><X size={24}/></button></div><img src={screenshots[galleryIndex].image_url} alt={getText(screenshots[galleryIndex],"title") || "Project screenshot"}/><div className="qjsGalleryControls"><button type="button" onClick={()=>setGalleryIndex(i=>(i+screenshots.length-1)%screenshots.length)}>{isAr?"السابق":"Previous"}</button><span>{galleryIndex+1} / {screenshots.length}</span><button type="button" onClick={()=>setGalleryIndex(i=>(i+1)%screenshots.length)}>{isAr?"التالي":"Next"}</button></div></div>}
-            <div className="modalFeaturesBox">
-              <h3>{content.features}</h3>
-              <ul>
-                {getList(selectedProject, "features").length > 0 ? (
-                  getList(selectedProject, "features").map((feature, index) => <li key={index}>✓ {feature}</li>)
-                ) : (
-                  <li>{isAr ? "سيتم نشر تفاصيل الخصائص لاحقاً" : "Feature details are not published yet"}</li>
-                )}
-              </ul>
-            </div>
-
-            <div className="modalActions">
-              {selectedProject.app_url && (
-                <a className="primary smallAction" href={selectedProject.app_url} target="_blank" rel="noreferrer">
-                  <Download size={16} /> {content.downloadApp}
-                </a>
-              )}
-              <button className="primary" onClick={() => requestRelatedQuote(selectedProject,"project")}>{content.contactUs}</button>
-              <button className="secondary" onClick={() => setSelectedProject(null)}>{content.close}</button>
-            </div>
-          </div>
-        </div>
-      )}
+      {page!=="admin"&&<CompactFooter projects={displayProjects} ar={isAr} footer={footer} logo={BRAND_LOGO} navigate={navigateToPage} open={openProjectPage} rights={content.rights}/>}
     </div>
   );
 }
